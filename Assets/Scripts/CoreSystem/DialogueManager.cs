@@ -1,4 +1,3 @@
-
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -10,6 +9,7 @@ public class DialogueChoice
 {
     public string choiceText;
     public string nextDialogueID;
+    public int trustChange;
 }
 
 [Serializable]
@@ -35,6 +35,9 @@ public class DialogueManager : MonoBehaviour
     public Transform choicesContainer;
     public Button choiceButtonPrefab;
 
+    [Header("Trust System")]
+    public TrustManager trustManager;
+
     [Header("Dialogue Data")]
     public string startDialogueID = "morning_001";
     public DialogueNode[] dialogueNodes;
@@ -55,6 +58,8 @@ public class DialogueManager : MonoBehaviour
         {
             CreateTestDialogue();
         }
+
+        dialogueLookup.Clear();
 
         foreach (DialogueNode node in dialogueNodes)
         {
@@ -90,8 +95,10 @@ public class DialogueManager : MonoBehaviour
         }
 
         dialogueFinished = false;
+
         speakerNameText.text = node.speaker;
         dialogueText.text = node.dialogueText;
+
         nextDialogueID = node.nextDialogueID;
 
         if (node.choices != null && node.choices.Length > 0)
@@ -106,7 +113,9 @@ public class DialogueManager : MonoBehaviour
 
         if (choicesContainer == null || choiceButtonPrefab == null)
         {
-            Debug.LogError("ChoicesContainer atau ChoiceButtonPrefab belum dihubungkan!");
+            Debug.LogError(
+                "ChoicesContainer atau ChoiceButtonPrefab belum dihubungkan!"
+            );
             return;
         }
 
@@ -129,10 +138,28 @@ public class DialogueManager : MonoBehaviour
                 buttonText.text = choice.choiceText;
 
             string targetID = choice.nextDialogueID;
+            int trustAmount = choice.trustChange;
 
             newButton.onClick.RemoveAllListeners();
+
             newButton.onClick.AddListener(() =>
             {
+                if (trustManager != null)
+                {
+                    if (trustAmount > 0)
+                    {
+                        trustManager.AddTrust(trustAmount);
+                    }
+                    else if (trustAmount < 0)
+                    {
+                        trustManager.RemoveTrust(-trustAmount);
+                    }
+                }
+                else
+                {
+                    Debug.LogWarning("TrustManager belum dihubungkan!");
+                }
+
                 waitingForChoice = false;
                 ShowDialogue(targetID);
             });
@@ -147,7 +174,6 @@ public class DialogueManager : MonoBehaviour
         {
             if (button != null)
             {
-                button.SetActive(false);
                 Destroy(button);
             }
         }
@@ -162,17 +188,31 @@ public class DialogueManager : MonoBehaviour
             return;
 
         if (!string.IsNullOrEmpty(nextDialogueID))
+        {
             ShowDialogue(nextDialogueID);
+        }
         else
+        {
             FinishDialogue();
+        }
     }
 
     void FinishDialogue()
     {
         ClearChoices();
+
         dialogueFinished = true;
+
         speakerNameText.text = "";
         dialogueText.text = "Dialog selesai.";
+
+        if (trustManager != null)
+        {
+            Debug.Log(
+                "Total Trust Daendels: " +
+                trustManager.GetTrust()
+            );
+        }
     }
 
     void CreateTestDialogue()
@@ -197,19 +237,22 @@ public class DialogueManager : MonoBehaviour
                     new DialogueChoice
                     {
                         choiceText = "Periksa bukti terlebih dahulu.",
-                        nextDialogueID = "morning_003a"
+                        nextDialogueID = "morning_003a",
+                        trustChange = 10
                     },
 
                     new DialogueChoice
                     {
                         choiceText = "Saya mempercayai keputusan Anda.",
-                        nextDialogueID = "morning_003b"
+                        nextDialogueID = "morning_003b",
+                        trustChange = 5
                     },
 
                     new DialogueChoice
                     {
                         choiceText = "Saya akan membantu menyelidikinya.",
-                        nextDialogueID = "morning_003c"
+                        nextDialogueID = "morning_003c",
+                        trustChange = 15
                     }
                 }
             },
