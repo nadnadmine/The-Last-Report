@@ -1,6 +1,8 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using TMPro;
 
@@ -25,6 +27,11 @@ public class DialogueNode
     public DialogueChoice[] choices;
 }
 
+/// <summary>
+/// Runs linear and branching dialogue for The Last Report.
+/// The original Gina fields and public methods are retained so existing
+/// Inspector references and scene setup remain compatible.
+/// </summary>
 public class DialogueManager : MonoBehaviour
 {
     [Header("Dialogue UI")]
@@ -42,152 +49,435 @@ public class DialogueManager : MonoBehaviour
     public string startDialogueID = "morning_001";
     public DialogueNode[] dialogueNodes;
 
-    private Dictionary<string, DialogueNode> dialogueLookup =
+    [Header("Development Settings")]
+    [Tooltip("Keep enabled only for Gina_CoreSystem_Test. Disable this on production gameplay scenes.")]
+    [SerializeField] private bool useTestDialogueFallback = true;
+
+    [Tooltip("Reveal dialogue text progressively. Choices appear after the line is fully revealed.")]
+    [SerializeField] private bool useTypewriterEffect = true;
+
+    [Min(0.001f)]
+    [SerializeField] private float secondsPerCharacter = 0.025f;
+
+    private readonly Dictionary<string, DialogueNode> dialogueLookup =
         new Dictionary<string, DialogueNode>();
 
-    private List<GameObject> activeButtons =
+    private readonly List<GameObject> activeButtons =
         new List<GameObject>();
 
     private bool waitingForChoice;
     private bool dialogueFinished;
+    private bool isTyping;
     private string nextDialogueID;
+    private string currentDialogueID;
+    private DialogueChoice[] pendingChoices;
+    private Coroutine typingCoroutine;
 
-    void Start()
+    /// <summary>Raised when a dialogue node is displayed. Argument: dialogue ID.</summary>
+    public event Action<string> OnDialogueStarted;
+
+    /// <summary>Raised after a valid choice is selected and its Trust change is applied.</summary>
+    public event Action<DialogueChoice> OnChoiceSelected;
+
+    /// <summary>Raised when a dialogue chain reaches a node without a next dialogue or choices. Argument: final dialogue ID.</summary>
+    public event Action<string> OnDialogueFinished;
+
+    public bool IsWaitingForChoice => waitingForChoice;
+    public bool IsDialogueFinished => dialogueFinished;
+    public bool IsTyping => isTyping;
+    public string CurrentDialogueID => currentDialogueID;
+
+    private void Start()
     {
-        if (dialogueNodes == null || dialogueNodes.Length == 0)
+        if ((dialogueNodes == null || dialogueNodes.Length == 0) && useTestDialogueFallback)
         {
             CreateTestDialogue();
         }
 
-        dialogueLookup.Clear();
-
-        foreach (DialogueNode node in dialogueNodes)
+        if (!BuildDialogueLookup())
         {
-            if (node == null || string.IsNullOrEmpty(node.dialogueID))
-                continue;
+            enabled = false;
+            return;
+        }
 
-            if (!dialogueLookup.ContainsKey(node.dialogueID))
-                dialogueLookup.Add(node.dialogueID, node);
+        if (speakerNameText == null || dialogueText == null)
+        {
+            Debug.LogError(
+                "DialogueManager: SpeakerNameText atau DialogueText belum dihubungkan.",
+                this
+            );
+            enabled = false;
+            return;
+        }
+
+        if (!dialogueLookup.ContainsKey(startDialogueID))
+        {
+            Debug.LogError(
+                "DialogueManager: Start Dialogue ID '" + startDialogueID + "' tidak ditemukan.",
+                this
+            );
+            enabled = false;
+            return;
         }
 
         ShowDialogue(startDialogueID);
     }
 
-    void Update()
+    private void Update()
     {
+        if (!Input.GetMouseButtonDown(0))
+            return;
+
+        // Clicking a generated choice button must not also advance the dialogue.
+        if (IsPointerOverButton())
+            return;
+
         if (waitingForChoice || dialogueFinished)
             return;
 
-        if (Input.GetMouseButtonDown(0))
+        if (isTyping)
         {
-            NextDialogue();
+            CompleteCurrentLine();
+            return;
         }
+
+        NextDialogue();
     }
 
+    /// <summary>
+    /// Builds the ID lookup and reports invalid or duplicate dialogue IDs/links.
+    /// </summary>
+    private bool BuildDialogueLookup()
+    {
+        dialogueLookup.Clear();
+        bool isValid = true;
+
+        if (dialogueNodes == null || dialogueNodes.Length == 0)
+        {
+            Debug.LogError(
+                "DialogueManager: Tidak ada Dialogue Nodes. Isi data dialog atau aktifkan fallback khusus testing.",
+                this
+            );
+            return false;
+        }
+
+        foreach (DialogueNode node in dialogueNodes)
+        {
+            if (node == null)
+            {
+                Debug.LogError("DialogueManager: Terdapat Dialogue Node kosong (null).", this);
+                isValid = false;
+                continue;
+            }
+
+            if (string.IsNullOrWhiteSpace(node.dialogueID))
+            {
+                Debug.LogError("DialogueManager: Ditemukan Dialogue Node tanpa Dialogue ID.", this);
+                isValid = false;
+                continue;
+            }
+
+            if (dialogueLookup.ContainsKey(node.dialogueID))
+            {
+                Debug.LogError(
+                    "DialogueManager: Dialogue ID duplikat '" + node.dialogueID + "'. Setiap ID harus unik.",
+                    this
+                );
+                isValid = false;
+                continue;
+            }
+
+            dialogueLookup.Add(node.dialogueID, node);
+        }
+
+        // Validate all links after every valid ID has been registered.
+        foreach (KeyValuePair<string, DialogueNode> entry in dialogueLookup)
+        {
+            DialogueNode node = entry.Value;
+
+            if (!string.IsNullOrWhiteSpace(node.nextDialogueID) &&
+                !dialogueLookup.ContainsKey(node.nextDialogueID))
+            {
+                Debug.LogError(
+                    "DialogueManager: Node '" + node.dialogueID +
+                    "' mengarah ke nextDialogueID yang tidak ditemukan: '" + node.nextDialogueID + "'.",
+                    this
+                );
+                isValid = false;
+            }
+
+            if (node.choices == null)
+                continue;
+
+            foreach (DialogueChoice choice in node.choices)
+            {
+                if (choice == null)
+                {
+                    Debug.LogWarning(
+                        "DialogueManager: Node '" + node.dialogueID + "' memiliki pilihan kosong (null).",
+                        this
+                    );
+                    continue;
+                }
+
+                if (string.IsNullOrWhiteSpace(choice.nextDialogueID) ||
+                    !dialogueLookup.ContainsKey(choice.nextDialogueID))
+                {
+                    Debug.LogError(
+                        "DialogueManager: Pilihan '" + choice.choiceText + "' pada node '" +
+                        node.dialogueID + "' memiliki target yang tidak ditemukan: '" +
+                        choice.nextDialogueID + "'.",
+                        this
+                    );
+                    isValid = false;
+                }
+            }
+        }
+
+        return isValid;
+    }
+
+    /// <summary>
+    /// Displays a dialogue node. This public method is retained for compatibility.
+    /// </summary>
     public void ShowDialogue(string dialogueID)
     {
         ClearChoices();
+        StopTyping();
 
         if (!dialogueLookup.TryGetValue(dialogueID, out DialogueNode node))
         {
-            FinishDialogue();
+            Debug.LogError(
+                "DialogueManager: Tidak dapat menampilkan Dialogue ID '" + dialogueID + "'.",
+                this
+            );
+            AbortDialogueDisplay();
             return;
         }
 
-        dialogueFinished = false;
-
-        speakerNameText.text = node.speaker;
-        dialogueText.text = node.dialogueText;
-
+        currentDialogueID = node.dialogueID;
         nextDialogueID = node.nextDialogueID;
+        pendingChoices = node.choices;
+        dialogueFinished = false;
+        waitingForChoice = false;
 
-        if (node.choices != null && node.choices.Length > 0)
+        speakerNameText.text = node.speaker ?? string.Empty;
+        dialogueText.text = node.dialogueText ?? string.Empty;
+        dialogueText.maxVisibleCharacters = int.MaxValue;
+
+        OnDialogueStarted?.Invoke(node.dialogueID);
+
+        if (useTypewriterEffect && !string.IsNullOrEmpty(dialogueText.text))
         {
-            ShowChoices(node.choices);
+            dialogueText.ForceMeshUpdate();
+            typingCoroutine = StartCoroutine(TypeCurrentLine());
+        }
+        else
+        {
+            isTyping = false;
+            PresentPendingChoices();
         }
     }
 
-    void ShowChoices(DialogueChoice[] choices)
+    private IEnumerator TypeCurrentLine()
     {
-        waitingForChoice = true;
+        isTyping = true;
+        dialogueText.maxVisibleCharacters = 0;
 
+        int characterCount = dialogueText.textInfo.characterCount;
+
+        for (int visibleCount = 1; visibleCount <= characterCount; visibleCount++)
+        {
+            dialogueText.maxVisibleCharacters = visibleCount;
+            yield return new WaitForSeconds(secondsPerCharacter);
+        }
+
+        dialogueText.maxVisibleCharacters = int.MaxValue;
+        typingCoroutine = null;
+        isTyping = false;
+        PresentPendingChoices();
+    }
+
+    /// <summary>
+    /// Completes the current typewriter line immediately when the player clicks.
+    /// The next click advances to the following node.
+    /// </summary>
+    private void CompleteCurrentLine()
+    {
+        if (!isTyping)
+            return;
+
+        StopTyping();
+        dialogueText.maxVisibleCharacters = int.MaxValue;
+        PresentPendingChoices();
+    }
+
+    private void StopTyping()
+    {
+        if (typingCoroutine != null)
+        {
+            StopCoroutine(typingCoroutine);
+            typingCoroutine = null;
+        }
+
+        isTyping = false;
+    }
+
+    private void PresentPendingChoices()
+    {
+        DialogueChoice[] choices = pendingChoices;
+        pendingChoices = null;
+
+        if (choices == null || choices.Length == 0)
+        {
+            waitingForChoice = false;
+            return;
+        }
+
+        ShowChoices(choices);
+    }
+
+    /// <summary>
+    /// Instantiates the configured choice prefab for each valid choice.
+    /// </summary>
+    private void ShowChoices(DialogueChoice[] choices)
+    {
         if (choicesContainer == null || choiceButtonPrefab == null)
         {
             Debug.LogError(
-                "ChoicesContainer atau ChoiceButtonPrefab belum dihubungkan!"
+                "DialogueManager: ChoicesContainer atau ChoiceButtonPrefab belum dihubungkan.",
+                this
+            );
+            waitingForChoice = false;
+            return;
+        }
+
+        int createdChoiceCount = 0;
+
+        foreach (DialogueChoice choice in choices)
+        {
+            if (choice == null || string.IsNullOrWhiteSpace(choice.choiceText))
+                continue;
+
+            if (string.IsNullOrWhiteSpace(choice.nextDialogueID) ||
+                !dialogueLookup.ContainsKey(choice.nextDialogueID))
+            {
+                Debug.LogError(
+                    "DialogueManager: Target pilihan '" + choice.choiceText + "' tidak valid.",
+                    this
+                );
+                continue;
+            }
+
+            Button newButton = Instantiate(choiceButtonPrefab, choicesContainer);
+            newButton.gameObject.SetActive(true);
+
+            TMP_Text buttonText = newButton.GetComponentInChildren<TMP_Text>(true);
+            if (buttonText != null)
+            {
+                buttonText.text = choice.choiceText;
+            }
+            else
+            {
+                Debug.LogWarning(
+                    "DialogueManager: ChoiceButtonPrefab tidak memiliki komponen TMP_Text.",
+                    newButton
+                );
+            }
+
+            DialogueChoice selectedChoice = choice;
+            newButton.onClick.RemoveAllListeners();
+            newButton.onClick.AddListener(() => SelectChoice(selectedChoice));
+
+            activeButtons.Add(newButton.gameObject);
+            createdChoiceCount++;
+        }
+
+        waitingForChoice = createdChoiceCount > 0;
+
+        if (!waitingForChoice)
+        {
+            Debug.LogWarning(
+                "DialogueManager: Tidak ada pilihan valid yang dapat ditampilkan pada node '" +
+                currentDialogueID + "'.",
+                this
+            );
+        }
+    }
+
+    private void SelectChoice(DialogueChoice choice)
+    {
+        // Guard against duplicate selection or a stale button callback.
+        if (!waitingForChoice || choice == null)
+            return;
+
+        if (string.IsNullOrWhiteSpace(choice.nextDialogueID) ||
+            !dialogueLookup.ContainsKey(choice.nextDialogueID))
+        {
+            Debug.LogError(
+                "DialogueManager: Pilihan tidak dapat dijalankan karena target dialog tidak valid.",
+                this
             );
             return;
         }
 
-        foreach (DialogueChoice choice in choices)
+        waitingForChoice = false;
+        ClearChoiceButtons();
+
+        if (trustManager != null)
         {
-            if (choice == null)
-                continue;
-
-            Button newButton = Instantiate(
-                choiceButtonPrefab,
-                choicesContainer
-            );
-
-            newButton.gameObject.SetActive(true);
-
-            TMP_Text buttonText =
-                newButton.GetComponentInChildren<TMP_Text>(true);
-
-            if (buttonText != null)
-                buttonText.text = choice.choiceText;
-
-            string targetID = choice.nextDialogueID;
-            int trustAmount = choice.trustChange;
-
-            newButton.onClick.RemoveAllListeners();
-
-            newButton.onClick.AddListener(() =>
-            {
-                if (trustManager != null)
-                {
-                    if (trustAmount > 0)
-                    {
-                        trustManager.AddTrust(trustAmount);
-                    }
-                    else if (trustAmount < 0)
-                    {
-                        trustManager.RemoveTrust(-trustAmount);
-                    }
-                }
-                else
-                {
-                    Debug.LogWarning("TrustManager belum dihubungkan!");
-                }
-
-                waitingForChoice = false;
-                ShowDialogue(targetID);
-            });
-
-            activeButtons.Add(newButton.gameObject);
+            if (choice.trustChange != 0)
+                trustManager.AddTrust(choice.trustChange);
         }
+        else if (choice.trustChange != 0)
+        {
+            Debug.LogWarning(
+                "DialogueManager: TrustManager belum dihubungkan; perubahan Trust tidak diterapkan.",
+                this
+            );
+        }
+
+        OnChoiceSelected?.Invoke(choice);
+        ShowDialogue(choice.nextDialogueID);
     }
 
-    void ClearChoices()
+    /// <summary>
+    /// Destroys generated choice buttons and resets the choice waiting state.
+    /// </summary>
+    private void ClearChoices()
+    {
+        ClearChoiceButtons();
+        waitingForChoice = false;
+        pendingChoices = null;
+    }
+
+    private void ClearChoiceButtons()
     {
         foreach (GameObject button in activeButtons)
         {
             if (button != null)
-            {
                 Destroy(button);
-            }
         }
 
         activeButtons.Clear();
-        waitingForChoice = false;
     }
 
+    /// <summary>
+    /// Advances the current dialogue. Retained as a public method for compatibility.
+    /// If text is still typing, the first call reveals the full line.
+    /// </summary>
     public void NextDialogue()
     {
         if (waitingForChoice || dialogueFinished)
             return;
 
-        if (!string.IsNullOrEmpty(nextDialogueID))
+        if (isTyping)
+        {
+            CompleteCurrentLine();
+            return;
+        }
+
+        if (!string.IsNullOrWhiteSpace(nextDialogueID))
         {
             ShowDialogue(nextDialogueID);
         }
@@ -197,25 +487,79 @@ public class DialogueManager : MonoBehaviour
         }
     }
 
-    void FinishDialogue()
+    private void FinishDialogue()
     {
-        ClearChoices();
+        if (dialogueFinished)
+            return;
 
+        ClearChoices();
+        StopTyping();
         dialogueFinished = true;
 
-        speakerNameText.text = "";
+        speakerNameText.text = string.Empty;
         dialogueText.text = "Dialog selesai.";
+        dialogueText.maxVisibleCharacters = int.MaxValue;
 
         if (trustManager != null)
         {
-            Debug.Log(
-                "Total Trust Daendels: " +
-                trustManager.GetTrust()
-            );
+            Debug.Log("Total Trust Daendels: " + trustManager.GetTrust());
+        }
+
+        OnDialogueFinished?.Invoke(currentDialogueID);
+    }
+
+    private void AbortDialogueDisplay()
+    {
+        ClearChoices();
+        StopTyping();
+        dialogueFinished = true;
+
+        if (speakerNameText != null)
+            speakerNameText.text = string.Empty;
+
+        if (dialogueText != null)
+        {
+            dialogueText.text = "Dialog tidak dapat ditampilkan. Periksa konfigurasi Dialogue Manager.";
+            dialogueText.maxVisibleCharacters = int.MaxValue;
         }
     }
 
-    void CreateTestDialogue()
+    /// <summary>
+    /// Prevents a mouse click on a UI Button (especially a choice button)
+    /// from also advancing the dialogue during the same frame.
+    /// </summary>
+    private bool IsPointerOverButton()
+    {
+        if (EventSystem.current == null)
+            return false;
+
+        PointerEventData pointerData = new PointerEventData(EventSystem.current)
+        {
+            position = Input.mousePosition
+        };
+
+        List<RaycastResult> raycastResults = new List<RaycastResult>();
+        EventSystem.current.RaycastAll(pointerData, raycastResults);
+
+        foreach (RaycastResult result in raycastResults)
+        {
+            if (result.gameObject.GetComponentInParent<Button>() != null)
+                return true;
+        }
+
+        return false;
+    }
+
+    private void OnDisable()
+    {
+        StopTyping();
+    }
+
+    /// <summary>
+    /// Temporary data used only by Gina_CoreSystem_Test. Keep the original
+    /// sample dialogue and Trust values so the existing test scene remains usable.
+    /// </summary>
+    private void CreateTestDialogue()
     {
         dialogueNodes = new DialogueNode[]
         {
