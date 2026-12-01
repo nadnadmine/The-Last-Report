@@ -1,12 +1,8 @@
 fileFormatVersion: 2
-<<<<<<< HEAD
 guid: be28c610055e3e34798e4940d48fa156
-=======
-guid: db01fe6efddac414fa7f3f00d38b67cb
->>>>>>> origin/feat/gina-core-system
 folderAsset: yes
 DefaultImporter:
   externalObjects: {}
-  userData: 
-  assetBundleName: 
-  assetBundleVariant: 
+  userData:
+  assetBundleName:
+  assetBundleVariant:
