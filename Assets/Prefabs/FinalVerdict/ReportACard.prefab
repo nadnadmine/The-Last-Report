@@ -146,6 +146,7 @@ GameObject:
   - component: {fileID: 7304509261808737435}
   - component: {fileID: 2797623967921218496}
   - component: {fileID: 3782678749518715287}
+  - component: {fileID: 8750744358964302665}
   m_Layer: 5
   m_Name: ReportACard
   m_TagString: Untagged
@@ -224,6 +225,20 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!114 &8750744358964302665
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3956222183581330975}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1f25c0779ec8e5438aee4810a1cd696, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  reportVerdict: 1
+  verdictController: {fileID: 0}
 --- !u!1 &4852228882629046780
 GameObject:
   m_ObjectHideFlags: 0
