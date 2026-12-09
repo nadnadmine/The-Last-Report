@@ -1,3 +1,4 @@
+
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -30,6 +31,7 @@ public class DialogueManager : MonoBehaviour
     [Header("Dialogue UI")]
     public TMP_Text speakerNameText;
     public TMP_Text dialogueText;
+    public TMP_Text trustText;
 
     [Header("Branching Dialogue UI")]
     public Transform choicesContainer;
@@ -71,6 +73,7 @@ public class DialogueManager : MonoBehaviour
         }
 
         ShowDialogue(startDialogueID);
+        UpdateTrustUI();
     }
 
     void Update()
@@ -82,6 +85,19 @@ public class DialogueManager : MonoBehaviour
         {
             NextDialogue();
         }
+    }
+
+    void UpdateTrustUI()
+    {
+        if (trustManager == null || trustText == null)
+            return;
+
+        trustText.text =
+            "Trust Daendels: " +
+            trustManager.GetTrust() +
+            " / 100\n" +
+            "Hubungan: " +
+            trustManager.GetRelationshipStatus();
     }
 
     public void ShowDialogue(string dialogueID)
@@ -96,10 +112,15 @@ public class DialogueManager : MonoBehaviour
 
         dialogueFinished = false;
 
-        speakerNameText.text = node.speaker;
-        dialogueText.text = node.dialogueText;
+        if (speakerNameText != null)
+            speakerNameText.text = node.speaker;
+
+        if (dialogueText != null)
+            dialogueText.text = node.dialogueText;
 
         nextDialogueID = node.nextDialogueID;
+
+        UpdateTrustUI();
 
         if (node.choices != null && node.choices.Length > 0)
         {
@@ -154,10 +175,14 @@ public class DialogueManager : MonoBehaviour
                     {
                         trustManager.RemoveTrust(-trustAmount);
                     }
+
+                    UpdateTrustUI();
                 }
                 else
                 {
-                    Debug.LogWarning("TrustManager belum dihubungkan!");
+                    Debug.LogWarning(
+                        "TrustManager belum dihubungkan!"
+                    );
                 }
 
                 waitingForChoice = false;
@@ -203,14 +228,24 @@ public class DialogueManager : MonoBehaviour
 
         dialogueFinished = true;
 
-        speakerNameText.text = "";
-        dialogueText.text = "Dialog selesai.";
+        if (speakerNameText != null)
+            speakerNameText.text = "";
+
+        if (dialogueText != null)
+            dialogueText.text = "Dialog selesai.";
+
+        UpdateTrustUI();
 
         if (trustManager != null)
         {
             Debug.Log(
                 "Total Trust Daendels: " +
                 trustManager.GetTrust()
+            );
+
+            Debug.Log(
+                "Hubungan Daendels: " +
+                trustManager.GetRelationshipStatus()
             );
         }
     }
