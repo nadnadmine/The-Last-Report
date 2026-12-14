@@ -1,5 +1,5 @@
-
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -33,6 +33,10 @@ public class DialogueManager : MonoBehaviour
     public TMP_Text dialogueText;
     public TMP_Text trustText;
 
+    [Header("Trust Notification")]
+    public TMP_Text trustNotificationText;
+    public float notificationDuration = 1.5f;
+
     [Header("Branching Dialogue UI")]
     public Transform choicesContainer;
     public Button choiceButtonPrefab;
@@ -54,6 +58,8 @@ public class DialogueManager : MonoBehaviour
     private bool dialogueFinished;
     private string nextDialogueID;
 
+    private Coroutine notificationCoroutine;
+
     void Start()
     {
         if (dialogueNodes == null || dialogueNodes.Length == 0)
@@ -72,8 +78,13 @@ public class DialogueManager : MonoBehaviour
                 dialogueLookup.Add(node.dialogueID, node);
         }
 
-        ShowDialogue(startDialogueID);
+        if (trustNotificationText != null)
+        {
+            trustNotificationText.gameObject.SetActive(false);
+        }
+
         UpdateTrustUI();
+        ShowDialogue(startDialogueID);
     }
 
     void Update()
@@ -100,11 +111,48 @@ public class DialogueManager : MonoBehaviour
             trustManager.GetRelationshipStatus();
     }
 
+    void ShowTrustNotification(int amount)
+    {
+        if (trustNotificationText == null || amount == 0)
+            return;
+
+        if (notificationCoroutine != null)
+        {
+            StopCoroutine(notificationCoroutine);
+        }
+
+        notificationCoroutine =
+            StartCoroutine(DisplayTrustNotification(amount));
+    }
+
+    IEnumerator DisplayTrustNotification(int amount)
+    {
+        trustNotificationText.gameObject.SetActive(true);
+
+        if (amount > 0)
+        {
+            trustNotificationText.text = "Trust +" + amount;
+            trustNotificationText.color = Color.green;
+        }
+        else
+        {
+            trustNotificationText.text = "Trust " + amount;
+            trustNotificationText.color = Color.red;
+        }
+
+        yield return new WaitForSeconds(notificationDuration);
+
+        trustNotificationText.gameObject.SetActive(false);
+
+        notificationCoroutine = null;
+    }
+
     public void ShowDialogue(string dialogueID)
     {
         ClearChoices();
 
-        if (!dialogueLookup.TryGetValue(dialogueID, out DialogueNode node))
+        if (!dialogueLookup.TryGetValue(
+            dialogueID, out DialogueNode node))
         {
             FinishDialogue();
             return;
@@ -176,6 +224,11 @@ public class DialogueManager : MonoBehaviour
                         trustManager.RemoveTrust(-trustAmount);
                     }
 
+                    if (trustAmount != 0)
+                    {
+                        ShowTrustNotification(trustAmount);
+                    }
+
                     UpdateTrustUI();
                 }
                 else
@@ -186,6 +239,7 @@ public class DialogueManager : MonoBehaviour
                 }
 
                 waitingForChoice = false;
+
                 ShowDialogue(targetID);
             });
 
