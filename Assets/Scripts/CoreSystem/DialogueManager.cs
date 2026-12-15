@@ -5,12 +5,21 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
+public enum ChoiceTone
+{
+    Neutral,
+    Critical,
+    Personal
+}
+
 [Serializable]
 public class DialogueChoice
 {
+    public string choiceID;
     public string choiceText;
     public string nextDialogueID;
     public int trustChange;
+    public ChoiceTone tone = ChoiceTone.Neutral;
 }
 
 [Serializable]
@@ -18,11 +27,13 @@ public class DialogueNode
 {
     public string dialogueID;
     public string speaker;
+    public string expressionKey = "default";
 
     [TextArea(2, 5)]
     public string dialogueText;
 
     public string nextDialogueID;
+    public bool completeSectionOnFinish = false;
     public DialogueChoice[] choices;
 }
 
@@ -41,24 +52,40 @@ public class DialogueManager : MonoBehaviour
     public Transform choicesContainer;
     public Button choiceButtonPrefab;
 
-    [Header("Trust System")]
+    [Header("System References")]
     public TrustManager trustManager;
+    public ProgressionManager progressionManager;
 
     [Header("Dialogue Data")]
     public string startDialogueID = "morning_001";
     public DialogueNode[] dialogueNodes;
 
-    private Dictionary<string, DialogueNode> dialogueLookup =
+    public event Action<string, string> OnSpeakerExpressionChanged; // (speaker, expressionKey)
+    public event Action<string> OnDialogueFinished;
+
+    private readonly Dictionary<string, DialogueNode> dialogueLookup =
         new Dictionary<string, DialogueNode>();
 
-    private List<GameObject> activeButtons =
+    private readonly List<GameObject> activeButtons =
         new List<GameObject>();
 
     private bool waitingForChoice;
     private bool dialogueFinished;
+    private bool skipNextFrameClick;
+    private string currentDialogueID;
     private string nextDialogueID;
+    private bool completeSectionAfterCurrentNode;
 
     private Coroutine notificationCoroutine;
+
+    void Awake()
+    {
+        if (trustManager == null)
+            trustManager = TrustManager.Instance;
+
+        if (progressionManager == null)
+            progressionManager = ProgressionManager.Instance;
+    }
 
     void Start()
     {
@@ -67,16 +94,7 @@ public class DialogueManager : MonoBehaviour
             CreateTestDialogue();
         }
 
-        dialogueLookup.Clear();
-
-        foreach (DialogueNode node in dialogueNodes)
-        {
-            if (node == null || string.IsNullOrEmpty(node.dialogueID))
-                continue;
-
-            if (!dialogueLookup.ContainsKey(node.dialogueID))
-                dialogueLookup.Add(node.dialogueID, node);
-        }
+        BuildLookup();
 
         if (trustNotificationText != null)
         {
@@ -87,8 +105,33 @@ public class DialogueManager : MonoBehaviour
         ShowDialogue(startDialogueID);
     }
 
+    void BuildLookup()
+    {
+        dialogueLookup.Clear();
+
+        if (dialogueNodes == null)
+            return;
+
+        foreach (DialogueNode node in dialogueNodes)
+        {
+            if (node == null || string.IsNullOrEmpty(node.dialogueID))
+                continue;
+
+            if (!dialogueLookup.ContainsKey(node.dialogueID))
+                dialogueLookup.Add(node.dialogueID, node);
+            else
+                Debug.LogWarning("Duplikat dialogueID terdeteksi: " + node.dialogueID);
+        }
+    }
+
     void Update()
     {
+        if (skipNextFrameClick)
+        {
+            skipNextFrameClick = false;
+            return;
+        }
+
         if (waitingForChoice || dialogueFinished)
             return;
 
@@ -100,6 +143,9 @@ public class DialogueManager : MonoBehaviour
 
     void UpdateTrustUI()
     {
+        if (trustManager == null)
+            trustManager = TrustManager.Instance;
+
         if (trustManager == null || trustText == null)
             return;
 
@@ -121,8 +167,7 @@ public class DialogueManager : MonoBehaviour
             StopCoroutine(notificationCoroutine);
         }
 
-        notificationCoroutine =
-            StartCoroutine(DisplayTrustNotification(amount));
+        notificationCoroutine = StartCoroutine(DisplayTrustNotification(amount));
     }
 
     IEnumerator DisplayTrustNotification(int amount)
@@ -143,16 +188,15 @@ public class DialogueManager : MonoBehaviour
         yield return new WaitForSeconds(notificationDuration);
 
         trustNotificationText.gameObject.SetActive(false);
-
         notificationCoroutine = null;
     }
 
     public void ShowDialogue(string dialogueID)
     {
         ClearChoices();
+        currentDialogueID = dialogueID;
 
-        if (!dialogueLookup.TryGetValue(
-            dialogueID, out DialogueNode node))
+        if (string.IsNullOrEmpty(dialogueID) || !dialogueLookup.TryGetValue(dialogueID, out DialogueNode node))
         {
             FinishDialogue();
             return;
@@ -167,7 +211,9 @@ public class DialogueManager : MonoBehaviour
             dialogueText.text = node.dialogueText;
 
         nextDialogueID = node.nextDialogueID;
+        completeSectionAfterCurrentNode = node.completeSectionOnFinish;
 
+        OnSpeakerExpressionChanged?.Invoke(node.speaker, node.expressionKey);
         UpdateTrustUI();
 
         if (node.choices != null && node.choices.Length > 0)
@@ -182,64 +228,56 @@ public class DialogueManager : MonoBehaviour
 
         if (choicesContainer == null || choiceButtonPrefab == null)
         {
-            Debug.LogError(
-                "ChoicesContainer atau ChoiceButtonPrefab belum dihubungkan!"
-            );
+            Debug.LogError("ChoicesContainer atau ChoiceButtonPrefab belum dihubungkan!");
             return;
         }
 
-        foreach (DialogueChoice choice in choices)
+        for (int i = 0; i < choices.Length; i++)
         {
+            DialogueChoice choice = choices[i];
             if (choice == null)
                 continue;
 
-            Button newButton = Instantiate(
-                choiceButtonPrefab,
-                choicesContainer
-            );
-
+            Button newButton = Instantiate(choiceButtonPrefab, choicesContainer);
             newButton.gameObject.SetActive(true);
 
-            TMP_Text buttonText =
-                newButton.GetComponentInChildren<TMP_Text>(true);
-
+            TMP_Text buttonText = newButton.GetComponentInChildren<TMP_Text>(true);
             if (buttonText != null)
                 buttonText.text = choice.choiceText;
+
+            string uniqueChoiceId = string.IsNullOrEmpty(choice.choiceID)
+                ? $"{currentDialogueID}_choice_{i}"
+                : choice.choiceID;
 
             string targetID = choice.nextDialogueID;
             int trustAmount = choice.trustChange;
 
             newButton.onClick.RemoveAllListeners();
-
             newButton.onClick.AddListener(() =>
             {
+                if (trustManager == null)
+                    trustManager = TrustManager.Instance;
+
                 if (trustManager != null)
                 {
-                    if (trustAmount > 0)
-                    {
-                        trustManager.AddTrust(trustAmount);
-                    }
-                    else if (trustAmount < 0)
-                    {
-                        trustManager.RemoveTrust(-trustAmount);
-                    }
+                    int beforeTrust = trustManager.GetTrust();
+                    trustManager.TryApplyTrustOnce(uniqueChoiceId, trustAmount);
+                    int actualDelta = trustManager.GetTrust() - beforeTrust;
 
-                    if (trustAmount != 0)
+                    if (actualDelta != 0)
                     {
-                        ShowTrustNotification(trustAmount);
+                        ShowTrustNotification(actualDelta);
                     }
 
                     UpdateTrustUI();
                 }
                 else
                 {
-                    Debug.LogWarning(
-                        "TrustManager belum dihubungkan!"
-                    );
+                    Debug.LogWarning("TrustManager belum dihubungkan!");
                 }
 
                 waitingForChoice = false;
-
+                skipNextFrameClick = true;
                 ShowDialogue(targetID);
             });
 
@@ -272,6 +310,18 @@ public class DialogueManager : MonoBehaviour
         }
         else
         {
+            if (completeSectionAfterCurrentNode)
+            {
+                if (progressionManager == null)
+                    progressionManager = ProgressionManager.Instance;
+
+                if (progressionManager != null)
+                {
+                    progressionManager.SetObjectiveCompleted(true);
+                    progressionManager.CompleteCurrentSection();
+                }
+            }
+
             FinishDialogue();
         }
     }
@@ -279,7 +329,6 @@ public class DialogueManager : MonoBehaviour
     void FinishDialogue()
     {
         ClearChoices();
-
         dialogueFinished = true;
 
         if (speakerNameText != null)
@@ -289,18 +338,12 @@ public class DialogueManager : MonoBehaviour
             dialogueText.text = "Dialog selesai.";
 
         UpdateTrustUI();
+        OnDialogueFinished?.Invoke(currentDialogueID);
 
         if (trustManager != null)
         {
-            Debug.Log(
-                "Total Trust Daendels: " +
-                trustManager.GetTrust()
-            );
-
-            Debug.Log(
-                "Hubungan Daendels: " +
-                trustManager.GetRelationshipStatus()
-            );
+            Debug.Log("Total Trust Daendels: " + trustManager.GetTrust());
+            Debug.Log("Hubungan Daendels: " + trustManager.GetRelationshipStatus());
         }
     }
 
@@ -312,69 +355,75 @@ public class DialogueManager : MonoBehaviour
             {
                 dialogueID = "morning_001",
                 speaker = "Daendels",
+                expressionKey = "stern",
                 dialogueText = "Ada ketidaksesuaian dalam laporan ini.",
                 nextDialogueID = "morning_002"
             },
-
             new DialogueNode
             {
                 dialogueID = "morning_002",
                 speaker = "Daendels",
+                expressionKey = "critical",
                 dialogueText = "Menurutmu, apakah laporan ini dapat dipercaya?",
                 choices = new DialogueChoice[]
                 {
                     new DialogueChoice
                     {
+                        choiceID = "morning_002_a",
                         choiceText = "Periksa bukti terlebih dahulu.",
                         nextDialogueID = "morning_003a",
-                        trustChange = 10
+                        trustChange = 10,
+                        tone = ChoiceTone.Neutral
                     },
-
                     new DialogueChoice
                     {
+                        choiceID = "morning_002_b",
                         choiceText = "Saya mempercayai keputusan Anda.",
                         nextDialogueID = "morning_003b",
-                        trustChange = 5
+                        trustChange = 5,
+                        tone = ChoiceTone.Neutral
                     },
-
                     new DialogueChoice
                     {
+                        choiceID = "morning_002_c",
                         choiceText = "Saya akan membantu menyelidikinya.",
                         nextDialogueID = "morning_003c",
-                        trustChange = 15
+                        trustChange = 15,
+                        tone = ChoiceTone.Critical
                     }
                 }
             },
-
             new DialogueNode
             {
                 dialogueID = "morning_003a",
                 speaker = "Daendels",
+                expressionKey = "pleased",
                 dialogueText = "Baik. Ketelitian sangat penting dalam penyelidikan ini.",
                 nextDialogueID = "morning_004"
             },
-
             new DialogueNode
             {
                 dialogueID = "morning_003b",
                 speaker = "Daendels",
+                expressionKey = "default",
                 dialogueText = "Aku menghargai kepercayaanmu, tetapi kita tetap membutuhkan bukti.",
                 nextDialogueID = "morning_004"
             },
-
             new DialogueNode
             {
                 dialogueID = "morning_003c",
                 speaker = "Daendels",
+                expressionKey = "pleased",
                 dialogueText = "Kalau begitu, mari kita selesaikan bersama.",
                 nextDialogueID = "morning_004"
             },
-
             new DialogueNode
             {
                 dialogueID = "morning_004",
                 speaker = "Player",
-                dialogueText = "Saya akan mulai memeriksa laporan tersebut."
+                expressionKey = "default",
+                dialogueText = "Saya akan mulai memeriksa laporan tersebut.",
+                completeSectionOnFinish = true
             }
         };
     }

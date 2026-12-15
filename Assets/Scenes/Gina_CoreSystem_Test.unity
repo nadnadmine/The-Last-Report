@@ -501,7 +501,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a8bd710cecc1a749ac8aa355ca7d10e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  trustManager: {fileID: 1729862629}
   currentSection: 0
+  isCurrentObjectiveCompleted: 0
+  requiredCluesToProceed: 1
+  isInvestigationSuccess: 0
+  hasSubmittedFinalVerdict: 0
+  isFinalVerdictCorrect: 0
+  wrongVerdictTrustPenalty: 10
+  companionMinTrust: 35
+  belovedMinTrust: 70
 --- !u!4 &545116806
 Transform:
   m_ObjectHideFlags: 0
@@ -885,6 +894,7 @@ MonoBehaviour:
   choicesContainer: {fileID: 1943446012}
   choiceButtonPrefab: {fileID: 6296043552946489143, guid: e091105493858a94c9a8ce744266f88f, type: 3}
   trustManager: {fileID: 1729862629}
+  progressionManager: {fileID: 545116805}
   startDialogueID: morning_001
   dialogueNodes: []
 --- !u!4 &890129091
@@ -897,6 +907,58 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 213.14798, y: 238.39343, z: -1.8801597}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1211705306
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1211705308}
+  - component: {fileID: 1211705307}
+  m_Layer: 0
+  m_Name: CoreSystemSmokeTest
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1211705307
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1211705306}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd2b55015b45bec4098f82e855e0d61f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  trustManager: {fileID: 0}
+  progressionManager: {fileID: 0}
+  dialogueManager: {fileID: 0}
+  testProfessionalEndingKey: 282
+  testCompanionEndingKey: 283
+  testBelovedEndingKey: 284
+  advanceSectionKey: 285
+  resetAllKey: 286
+--- !u!4 &1211705308
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1211705306}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 239.5, y: 134.66667, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1136,6 +1198,8 @@ MonoBehaviour:
   trustValue: 0
   minTrust: 0
   maxTrust: 100
+  neutralThreshold: 30
+  trustedThreshold: 70
 --- !u!4 &1729862630
 Transform:
   m_ObjectHideFlags: 0
@@ -1325,3 +1389,4 @@ SceneRoots:
   - {fileID: 890129091}
   - {fileID: 1729862630}
   - {fileID: 545116806}
+  - {fileID: 1211705308}
