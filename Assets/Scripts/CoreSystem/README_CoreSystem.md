@@ -1,9 +1,9 @@
 # Core System Documentation (`feat/gina-core-system`)
 
 ## 1. Gambaran Sistem
-- **DialogueManager**: mengatur penampilan nama speaker, teks dialog, klik kiri lanjut dialog (`NextDialogue`), percabangan pilihan (`DialogueChoice`), serta tampilan & notifikasi perubahan `Trust`.
+- **DialogueManager**: mengatur penampilan nama pembicara (`speaker`), ekspresi (`expressionKey`), teks dialog (`dialogueText`), navigasi klik kiri (`NextDialogue`), percabangan pilihan (`DialogueChoice`), serta tampilan & notifikasi perubahan `Trust`.
 - **TrustManager**: menyimpan nilai `Trust` selama satu playthrough dan mencegah penerapan perubahan `Trust` berulang untuk aksi/pilihan yang sama lewat `TryApplyTrustOnce`.
-- **ProgressionManager**: mengatur progres empat bagian cerita (`Morning`, `Midday`, `Afternoon`, `Night` -> `Completed`) berbasis objektif, menerima status clue & Final Verdict, serta mengevaluasi tiga ending (`The Report` / `ProfessionalOne`, `The Confidant` / `CompanionOne`, `Stay` / `BelovedOne`).
+- **ProgressionManager**: mengatur progres empat bagian cerita (`Morning`, `Midday`, `Afternoon`, `Night` -> `Completed`) berbasis objektif, mencatat temuan clue & Final Verdict, serta mengevaluasi tiga ending (`The Report` / `ProfessionalOne`, `The Confidant` / `CompanionOne`, `Stay` / `BelovedOne`).
 
 ## 2. Cara Memasukkan Dialog & Menghubungkan Pilihan
 1. Pilih `GameObject` **DialogueManager** di `Hierarchy` lalu atur **Start Dialogue ID** (default: `morning_001`).
@@ -29,7 +29,26 @@
   - `ProgressionManager.Instance?.OnEndingTriggered`
   - `TrustManager.Instance?.OnTrustChanged`
 
-## 4. Catatan Sinkronisasi dengan Naskah (`The Last Report`)
-- **Alur 4 Section**: `Morning` (*The Discrepancy*), `Midday` (*The Deep Investigation* & pilihan interaksi personal), `Afternoon` (*The Confrontation & Proof* & pilihan keputusan utama), dan `Night` (*The Final Verdict* dengan penyerahan **Laporan B** sebagai laporan valid).
-- **Penalti Verdict Salah**: kesalahan memilih laporan pada Final Verdict tidak menghentikan cerita, tetapi mengunci ending terbaik ke arah `The Report` (`ProfessionalOne`).
-- **Skala Trust & Threshold**: sesuaikan nilai `Trust Change`, `companionMinTrust`, `belovedMinTrust`, dan `wrongVerdictTrustPenalty` di `Inspector` / kesepakatan tim saat integrasi naskah dan mekanik dilakukan (pada naskah terdapat dua keputusan dialog dengan aturan perubahan `+1`, `+2`, `+2`, atau `+0`, serta tiga ending `The Report`, `The Confidant`, dan `Stay`).
+## 4. Sinkronisasi dengan Naskah (`The Last Report`)
+- **Alur 4 Section**:
+  - `Morning` (*The Discrepancy*): pembukaan di ruang kerja Daendels, tutorial memeriksa & membandingkan dokumen, serta temuan ketidaksesuaian pertama (tanggal logistik).
+  - `Midday` (*The Deep Investigation*): pemeriksaan dokumen pendukung, dialog pendukung 1–3, dan pilihan dialog interaksi personal.
+  - `Afternoon` (*The Confrontation & Proof*): pilihan dialog keputusan utama, dialog lanjutan, dan dialog penutup menuju malam.
+  - `Night` (*The Final Verdict*): penyerahan laporan (**Laporan B** valid; **Laporan A** salah) dan evaluasi ending.
+- **6 Dokumen Investigasi**:
+  1. Laporan Proyek A
+  2. Laporan Proyek B
+  3. Surat Referensi (Pengiriman Logistik)
+  4. Catatan Pengeluaran
+  5. Daftar Nama Pekerja
+  6. Dokumen Pendukung Segel Resmi
+- **4 Clue & Kunci Jawaban Final Verdict**:
+  - Clue 1 — Ketidaksesuaian Tanggal: Laporan A mencatat 15 Agustus 1808, sedangkan Surat Referensi mencatat 20 Agustus 1808.
+  - Clue 2 — Ketidaksesuaian Pengeluaran: Laporan A mencatat pengeluaran 25.000 gulden, sedangkan Catatan Pengeluaran membuktikan total 20.000 gulden (selisih 5.000 gulden).
+  - Clue 3 — Ketidaksesuaian Jumlah Pekerja: Laporan A mencatat 150 pekerja, sedangkan Daftar Nama mencatat arsip terverifikasi 120 orang.
+  - Clue 4 — Ketidaksesuaian Segel: nomor registrasi Laporan A tidak ditemukan di buku registrasi resmi, sedangkan Laporan B memiliki nomor registrasi yang terdaftar.
+  - Jawaban Final Verdict: **Laporan B**. Kesalahan memilih laporan pada Final Verdict tidak menghentikan cerita, tetapi mengunci ending terbaik ke arah `The Report` (`ProfessionalOne`).
+- **Aturan Trust & Threshold Naskah**:
+  - Membuka dokumen saja tidak menambah `Trust`.
+  - Perubahan `Trust` pada respons dialog: Profesional / Netral (`+1`), Terbuka / Bersahabat (`+2`), Personal / Perhatian (`+2`), dan tidak sesuai konteks (`+0`), dengan total maksimum 4 poin dari dua keputusan dialog.
+  - Rekomendasi threshold di naskah: `The Report` (`0-2` poin, atau jika Final Verdict salah / Trust rendah `0-1`), `The Confidant` (Final Verdict benar dan Trust `3-4` poin pada tabel / `2-3` poin pada catatan syarat tambahan), dan `Stay` (Final Verdict benar dan Trust `4` poin / rentang `5-6` pada tabel). Selaraskan `trustChange`, `companionMinTrust`, `belovedMinTrust`, dan `wrongVerdictTrustPenalty` di `Inspector` / kesepakatan tim saat integrasi.
