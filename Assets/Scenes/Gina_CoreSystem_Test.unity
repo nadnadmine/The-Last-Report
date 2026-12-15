@@ -508,9 +508,9 @@ MonoBehaviour:
   isInvestigationSuccess: 0
   hasSubmittedFinalVerdict: 0
   isFinalVerdictCorrect: 0
-  wrongVerdictTrustPenalty: 10
-  companionMinTrust: 35
-  belovedMinTrust: 70
+  wrongVerdictTrustPenalty: 0
+  companionMinTrust: 2
+  belovedMinTrust: 4
 --- !u!4 &545116806
 Transform:
   m_ObjectHideFlags: 0

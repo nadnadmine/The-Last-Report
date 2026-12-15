@@ -35,11 +35,12 @@ public class ProgressionManager : MonoBehaviour
     public bool isInvestigationSuccess = false;
     public bool hasSubmittedFinalVerdict = false;
     public bool isFinalVerdictCorrect = false;
-    public int wrongVerdictTrustPenalty = 10;
+    // Naskah mengunci ending terbaik ke arah The Report bila verdict salah tanpa menghentikan cerita
+    public int wrongVerdictTrustPenalty = 0;
 
-    [Header("Ending Thresholds (Sesuaikan dengan kesepakatan tim)")]
-    public int companionMinTrust = 35;
-    public int belovedMinTrust = 70;
+    [Header("Ending Thresholds (Skala naskah: maks. 4 poin dari 2 pilihan dialog)")]
+    public int companionMinTrust = 2;
+    public int belovedMinTrust = 4;
 
     private readonly HashSet<string> foundClueIds = new HashSet<string>();
 
