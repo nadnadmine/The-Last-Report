@@ -357,23 +357,39 @@ public class DialogueManager : MonoBehaviour
                 dialogueID = "morning_001",
                 speaker = "Narasi",
                 expressionKey = "default",
-                dialogueText = "Pagi itu, tumpukan laporan memenuhi meja kerja di ruang pemerintahan Batavia.",
+                dialogueText = "Pagi itu, pekerjaan di kantor pemerintahan Batavia berjalan seperti biasanya. Tumpukan laporan memenuhi meja kerja, menunggu untuk diperiksa dan disahkan.",
                 nextDialogueID = "morning_002"
             },
             new DialogueNode
             {
                 dialogueID = "morning_002",
                 speaker = "Daendels",
-                expressionKey = "stern",
-                dialogueText = "Ada ketidaksesuaian pada laporan proyek ini. Periksa dan bandingkan seluruh dokumen.",
+                expressionKey = "default",
+                dialogueText = "Selamat pagi. Kau datang tepat waktu.",
                 nextDialogueID = "morning_003"
             },
             new DialogueNode
             {
                 dialogueID = "morning_003",
-                speaker = "Player",
+                speaker = "Protagonis",
                 expressionKey = "default",
-                dialogueText = "Baik, Tuan. Saya akan mulai memeriksa tanggal pengiriman dan dokumen pendukungnya.",
+                dialogueText = "Selamat pagi, Tuan. Apakah ada sesuatu yang perlu saya kerjakan?",
+                nextDialogueID = "morning_004"
+            },
+            new DialogueNode
+            {
+                dialogueID = "morning_004",
+                speaker = "Daendels",
+                expressionKey = "critical",
+                dialogueText = "Jumlah pengeluaran dan catatan pengiriman tidak sepenuhnya cocok. Tolong periksa dan bandingkan seluruh dokumen ini sebelum semuanya disahkan.",
+                nextDialogueID = "morning_005"
+            },
+            new DialogueNode
+            {
+                dialogueID = "morning_005",
+                speaker = "Daendels",
+                expressionKey = "stern",
+                dialogueText = "Jangan terburu-buru. Aku lebih membutuhkan ketelitian daripada jawaban yang cepat.",
                 completeSectionOnFinish = true,
                 nextDialogueID = "midday_001"
             },
@@ -382,6 +398,14 @@ public class DialogueManager : MonoBehaviour
             new DialogueNode
             {
                 dialogueID = "midday_001",
+                speaker = "Daendels",
+                expressionKey = "default",
+                dialogueText = "Bagaimana perkembangan pemeriksaanmu? Periksa semuanya dan jangan sampai ada satu detail pun yang terlewat.",
+                nextDialogueID = "midday_002"
+            },
+            new DialogueNode
+            {
+                dialogueID = "midday_002",
                 speaker = "Daendels",
                 expressionKey = "critical",
                 dialogueText = "Kau sudah bekerja sejak pagi. Apakah kau masih sanggup melanjutkan pemeriksaan ini?",
@@ -436,7 +460,7 @@ public class DialogueManager : MonoBehaviour
                 dialogueID = "midday_reply_c",
                 speaker = "Daendels",
                 expressionKey = "pleased",
-                dialogueText = "Kau masih sempat memikirkan keadaanku di tengah pekerjaan sebanyak ini? Terima kasih.",
+                dialogueText = "Kau masih sempat memikirkan keadaanku di tengah pekerjaan sebanyak ini? Terima kasih. Aku akan mengingatnya.",
                 completeSectionOnFinish = true,
                 nextDialogueID = "afternoon_001"
             },
@@ -447,7 +471,7 @@ public class DialogueManager : MonoBehaviour
                 dialogueID = "afternoon_001",
                 speaker = "Daendels",
                 expressionKey = "critical",
-                dialogueText = "Aku sudah membaca sebagian temuanmu. Jadi, apa kesimpulan sementaramu?",
+                dialogueText = "Aku sudah membaca sebagian temuanmu. Ada beberapa hal yang semakin mencurigakan. Jadi, apa kesimpulan sementaramu?",
                 choices = new DialogueChoice[]
                 {
                     new DialogueChoice
@@ -461,7 +485,7 @@ public class DialogueManager : MonoBehaviour
                     new DialogueChoice
                     {
                         choiceID = "afternoon_choice_2_b",
-                        choiceText = "Laporan ini jelas telah dimanipulasi. Perbedaan pengeluaran dan daftar petugas tidak mungkin diabaikan.",
+                        choiceText = "Laporan ini jelas telah dimanipulasi. Perbedaan jumlah pengeluaran dan daftar petugas tidak mungkin diabaikan.",
                         nextDialogueID = "afternoon_reply_b",
                         trustChange = 2,
                         tone = ChoiceTone.Critical
@@ -469,7 +493,7 @@ public class DialogueManager : MonoBehaviour
                     new DialogueChoice
                     {
                         choiceID = "afternoon_choice_2_c",
-                        choiceText = "Tuan telah menanggung banyak tekanan. Izinkan saya menyelesaikan pemeriksaan ini agar Tuan tenang.",
+                        choiceText = "Tuan telah menanggung banyak tekanan. Izinkan saya menyelesaikan pemeriksaan ini agar Tuan dapat mengambil keputusan dengan tenang.",
                         nextDialogueID = "afternoon_reply_c",
                         trustChange = 2,
                         tone = ChoiceTone.Personal
@@ -497,7 +521,7 @@ public class DialogueManager : MonoBehaviour
                 dialogueID = "afternoon_reply_c",
                 speaker = "Daendels",
                 expressionKey = "pleased",
-                dialogueText = "Kau selalu menemukan cara untuk meringankan pekerjaanku. Baiklah, aku menunggu hasil terakhirmu.",
+                dialogueText = "Kau selalu menemukan cara untuk meringankan pekerjaanku. Baiklah. Aku akan menunggu hasil pemeriksaan terakhirmu.",
                 nextDialogueID = "afternoon_end"
             },
             new DialogueNode
@@ -516,7 +540,7 @@ public class DialogueManager : MonoBehaviour
                 dialogueID = "night_001",
                 speaker = "Daendels",
                 expressionKey = "stern",
-                dialogueText = "Sudah malam. Tentukan laporan mana yang benar-benar dapat dipercaya sebelum pekerjaan ini berakhir.",
+                dialogueText = "Sudah malam. Aku ingin kau menentukan laporan mana yang benar-benar dapat dipercaya sebelum pekerjaan ini berakhir.",
                 completeSectionOnFinish = true
             }
         };
