@@ -152,7 +152,7 @@ public class DialogueManager : MonoBehaviour
         trustText.text =
             "Trust Daendels: " +
             trustManager.GetTrust() +
-            " / 100\n" +
+            "\n" +
             "Hubungan: " +
             trustManager.GetRelationshipStatus();
     }
@@ -351,78 +351,172 @@ public class DialogueManager : MonoBehaviour
     {
         dialogueNodes = new DialogueNode[]
         {
+            // MORNING: The Discrepancy
             new DialogueNode
             {
                 dialogueID = "morning_001",
-                speaker = "Daendels",
-                expressionKey = "stern",
-                dialogueText = "Ada ketidaksesuaian dalam laporan ini.",
+                speaker = "Narasi",
+                expressionKey = "default",
+                dialogueText = "Pagi itu, tumpukan laporan memenuhi meja kerja di ruang pemerintahan Batavia.",
                 nextDialogueID = "morning_002"
             },
             new DialogueNode
             {
                 dialogueID = "morning_002",
                 speaker = "Daendels",
+                expressionKey = "stern",
+                dialogueText = "Ada ketidaksesuaian pada laporan proyek ini. Periksa dan bandingkan seluruh dokumen.",
+                nextDialogueID = "morning_003"
+            },
+            new DialogueNode
+            {
+                dialogueID = "morning_003",
+                speaker = "Player",
+                expressionKey = "default",
+                dialogueText = "Baik, Tuan. Saya akan mulai memeriksa tanggal pengiriman dan dokumen pendukungnya.",
+                completeSectionOnFinish = true,
+                nextDialogueID = "midday_001"
+            },
+
+            // MIDDAY: The Deep Investigation & Keputusan Dialog 1 (Interaksi Personal)
+            new DialogueNode
+            {
+                dialogueID = "midday_001",
+                speaker = "Daendels",
                 expressionKey = "critical",
-                dialogueText = "Menurutmu, apakah laporan ini dapat dipercaya?",
+                dialogueText = "Kau sudah bekerja sejak pagi. Apakah kau masih sanggup melanjutkan pemeriksaan ini?",
                 choices = new DialogueChoice[]
                 {
                     new DialogueChoice
                     {
-                        choiceID = "morning_002_a",
-                        choiceText = "Periksa bukti terlebih dahulu.",
-                        nextDialogueID = "morning_003a",
-                        trustChange = 10,
+                        choiceID = "midday_choice_1_a",
+                        choiceText = "Saya masih mampu melanjutkannya, Tuan. Pekerjaan ini harus diselesaikan dengan benar.",
+                        nextDialogueID = "midday_reply_a",
+                        trustChange = 1,
                         tone = ChoiceTone.Neutral
                     },
                     new DialogueChoice
                     {
-                        choiceID = "morning_002_b",
-                        choiceText = "Saya mempercayai keputusan Anda.",
-                        nextDialogueID = "morning_003b",
-                        trustChange = 5,
-                        tone = ChoiceTone.Neutral
+                        choiceID = "midday_choice_1_b",
+                        choiceText = "Saya tidak keberatan. Saya justru senang dapat membantu Tuan menyelesaikan persoalan ini.",
+                        nextDialogueID = "midday_reply_b",
+                        trustChange = 2,
+                        tone = ChoiceTone.Personal
                     },
                     new DialogueChoice
                     {
-                        choiceID = "morning_002_c",
-                        choiceText = "Saya akan membantu menyelidikinya.",
-                        nextDialogueID = "morning_003c",
-                        trustChange = 15,
-                        tone = ChoiceTone.Critical
+                        choiceID = "midday_choice_1_c",
+                        choiceText = "Tuan juga belum beristirahat. Sebaiknya kita tidak memaksakan diri sebelum pemeriksaan selesai.",
+                        nextDialogueID = "midday_reply_c",
+                        trustChange = 2,
+                        tone = ChoiceTone.Personal
                     }
                 }
             },
             new DialogueNode
             {
-                dialogueID = "morning_003a",
-                speaker = "Daendels",
-                expressionKey = "pleased",
-                dialogueText = "Baik. Ketelitian sangat penting dalam penyelidikan ini.",
-                nextDialogueID = "morning_004"
-            },
-            new DialogueNode
-            {
-                dialogueID = "morning_003b",
+                dialogueID = "midday_reply_a",
                 speaker = "Daendels",
                 expressionKey = "default",
-                dialogueText = "Aku menghargai kepercayaanmu, tetapi kita tetap membutuhkan bukti.",
-                nextDialogueID = "morning_004"
+                dialogueText = "Selalu mengutamakan pekerjaan. Aku menghargai sikap itu.",
+                completeSectionOnFinish = true,
+                nextDialogueID = "afternoon_001"
             },
             new DialogueNode
             {
-                dialogueID = "morning_003c",
+                dialogueID = "midday_reply_b",
                 speaker = "Daendels",
                 expressionKey = "pleased",
-                dialogueText = "Kalau begitu, mari kita selesaikan bersama.",
-                nextDialogueID = "morning_004"
+                dialogueText = "Aku tidak menyangka kau akan mengatakan itu. Kehadiranmu memang sangat membantu.",
+                completeSectionOnFinish = true,
+                nextDialogueID = "afternoon_001"
             },
             new DialogueNode
             {
-                dialogueID = "morning_004",
-                speaker = "Player",
+                dialogueID = "midday_reply_c",
+                speaker = "Daendels",
+                expressionKey = "pleased",
+                dialogueText = "Kau masih sempat memikirkan keadaanku di tengah pekerjaan sebanyak ini? Terima kasih.",
+                completeSectionOnFinish = true,
+                nextDialogueID = "afternoon_001"
+            },
+
+            // AFTERNOON: The Confrontation & Proof & Keputusan Dialog 2 (Keputusan Utama)
+            new DialogueNode
+            {
+                dialogueID = "afternoon_001",
+                speaker = "Daendels",
+                expressionKey = "critical",
+                dialogueText = "Aku sudah membaca sebagian temuanmu. Jadi, apa kesimpulan sementaramu?",
+                choices = new DialogueChoice[]
+                {
+                    new DialogueChoice
+                    {
+                        choiceID = "afternoon_choice_2_a",
+                        choiceText = "Datanya saling bertentangan, Tuan. Kita membutuhkan bukti tambahan sebelum menetapkan pihak yang bertanggung jawab.",
+                        nextDialogueID = "afternoon_reply_a",
+                        trustChange = 1,
+                        tone = ChoiceTone.Neutral
+                    },
+                    new DialogueChoice
+                    {
+                        choiceID = "afternoon_choice_2_b",
+                        choiceText = "Laporan ini jelas telah dimanipulasi. Perbedaan pengeluaran dan daftar petugas tidak mungkin diabaikan.",
+                        nextDialogueID = "afternoon_reply_b",
+                        trustChange = 2,
+                        tone = ChoiceTone.Critical
+                    },
+                    new DialogueChoice
+                    {
+                        choiceID = "afternoon_choice_2_c",
+                        choiceText = "Tuan telah menanggung banyak tekanan. Izinkan saya menyelesaikan pemeriksaan ini agar Tuan tenang.",
+                        nextDialogueID = "afternoon_reply_c",
+                        trustChange = 2,
+                        tone = ChoiceTone.Personal
+                    }
+                }
+            },
+            new DialogueNode
+            {
+                dialogueID = "afternoon_reply_a",
+                speaker = "Daendels",
                 expressionKey = "default",
-                dialogueText = "Saya akan mulai memeriksa laporan tersebut.",
+                dialogueText = "Pendapat yang masuk akal. Kita tidak boleh menjatuhkan keputusan tanpa dasar yang kuat.",
+                nextDialogueID = "afternoon_end"
+            },
+            new DialogueNode
+            {
+                dialogueID = "afternoon_reply_b",
+                speaker = "Daendels",
+                expressionKey = "stern",
+                dialogueText = "Keberanianmu menyampaikan kesimpulan itu patut dihargai. Namun, aku ingin melihat bukti akhirnya.",
+                nextDialogueID = "afternoon_end"
+            },
+            new DialogueNode
+            {
+                dialogueID = "afternoon_reply_c",
+                speaker = "Daendels",
+                expressionKey = "pleased",
+                dialogueText = "Kau selalu menemukan cara untuk meringankan pekerjaanku. Baiklah, aku menunggu hasil terakhirmu.",
+                nextDialogueID = "afternoon_end"
+            },
+            new DialogueNode
+            {
+                dialogueID = "afternoon_end",
+                speaker = "Daendels",
+                expressionKey = "default",
+                dialogueText = "Kalau begitu, kita selesaikan malam ini.",
+                completeSectionOnFinish = true,
+                nextDialogueID = "night_001"
+            },
+
+            // NIGHT: The Final Verdict
+            new DialogueNode
+            {
+                dialogueID = "night_001",
+                speaker = "Daendels",
+                expressionKey = "stern",
+                dialogueText = "Sudah malam. Tentukan laporan mana yang benar-benar dapat dipercaya sebelum pekerjaan ini berakhir.",
                 completeSectionOnFinish = true
             }
         };
