@@ -31,7 +31,7 @@ public class ProgressionManager : MonoBehaviour
     public bool isCurrentObjectiveCompleted = false;
 
     [Header("Investigation & Final Verdict State")]
-    public int requiredCluesToProceed = 1;
+    public int requiredCluesToProceed = 4;
     public bool isInvestigationSuccess = false;
     public bool hasSubmittedFinalVerdict = false;
     public bool isFinalVerdictCorrect = false;
@@ -177,7 +177,7 @@ public class ProgressionManager : MonoBehaviour
         {
             CurrentEnding = EndingType.BelovedOne;
         }
-        else if (isInvestigationSuccess && trust >= companionMinTrust)
+        else if (fullCaseSuccess && trust >= companionMinTrust)
         {
             CurrentEnding = EndingType.CompanionOne;
         }

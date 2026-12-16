@@ -504,7 +504,7 @@ MonoBehaviour:
   trustManager: {fileID: 1729862629}
   currentSection: 0
   isCurrentObjectiveCompleted: 0
-  requiredCluesToProceed: 1
+  requiredCluesToProceed: 4
   isInvestigationSuccess: 0
   hasSubmittedFinalVerdict: 0
   isFinalVerdictCorrect: 0
