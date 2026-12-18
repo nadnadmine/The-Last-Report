@@ -9,53 +9,60 @@
 |---|---|
 | **Judul Game** | **The Last Report** |
 | **Genre** | 2D Visual Novel / Historical Mystery Investigation *(Non-2D Side-scrolling)* |
-| **Engine & Versi** | Unity `2022.3.62f3` (Universal 2D / URP) |
+| **Engine & Versi** | Unity WebGL; project lokal `2022.3.62f3` (versi build publik belum diverifikasi independen) |
 | **Mata Kuliah** | Pengembangan Aplikasi Permainan |
 | **Semester / SKS / Kelas** | Semester 5 / 3 SKS / Kelas A |
 | **Dosen Pengampu** | I Wayan Rangga Pinastawa, M.Kom. |
-| **Link Game (WebGL)** | `[Isi URL game yang sudah di-deploy, mis. https://username.itch.io/the-last-report]` |
-| **Link Repository GitHub** | `https://github.com/nadnadmine/The-Last-Report` *(opsional)* |
-| **Tanggal Pengujian** | `[Isi tanggal testing, mis. 18 Desember 2026]` |
-| **Penguji (Tester)** | `[Isi nama penguji]` |
+| **Link Game (WebGL)** | https://nadnadmine.itch.io/the-last-report-1 |
+| **Link Repository GitHub** | https://github.com/nadnadmine/The-Last-Report |
+| **Tanggal Pengujian** | 18 Desember 2026 (WIB) |
+| **Penguji (Tester)** | OpenCode — Playwright, pengujian otomatis; belum disahkan QA manusia |
+| **Laporan rinci** | [AUTO_TESTING_THE_LAST_REPORT.md](AUTO_TESTING_THE_LAST_REPORT.md) |
 
 ### Tim Pengembang
+
+Identitas/peran mengikuti `PLAN.md`.
+
 | No | Nama Anggota | NIM | Peran |
 |----|--------------|-----|-------|
-| 1 | Amanda Puspitarina | `[Isi NIM]` | `[Isi peran]` |
-| 2 | Marselia Yura Alinski | `[Isi NIM]` | `[Isi peran]` |
-| 3 | Gina Roselia | `[Isi NIM]` | `[Isi peran]` |
-| 4 | Rakha Aqilatha Farid | `[Isi NIM]` | `[Isi peran]` |
-| 5 | Nadia Jasmine Aulia | `[Isi NIM]` | `[Isi peran]` |
-| 6 | Najwa Azahra Putri | `[Isi NIM]` | `[Isi peran]` |
+| 1 | Amanda Puspitarina | 2410511006 | Lead Writer & Narrative |
+| 2 | Marselia Yura Alinski | 2410511008 | Testing & Quality Control |
+| 3 | Gina Roselia | 2410511027 | Unity Programmer — Core System |
+| 4 | Rakha Aqilatha Farid | 2410511030 | Unity Programmer — Mechanics & UI Integration |
+| 5 | Nadia Jasmine Aulia | 2410511045 | Asset & Integration Specialist |
+| 6 | Najwa Azahra Putri | 2410511077 | Character Artist |
 
 ---
 
 ## 2. Deskripsi Singkat Game & Alur Permainan
 
-**The Last Report** adalah game 2D Visual Novel berlatar Batavia tahun 1808 pada masa pemerintahan Gubernur Jenderal Herman Willem Daendels. Pemain berperan sebagai asisten administrasi yang harus menyelidiki ketidaksesuaian pada dua laporan pembangunan jalan pos Semarang (**Laporan A / `LP-A/1808`** dan **Laporan B / `LP-B/1808`**) dengan membandingkannya terhadap empat dokumen arsip pendukung (**Surat Referensi Pengiriman Logistik**, **Catatan Pengeluaran Proyek Jalan Pos**, **Daftar Petugas Proyek Jalan Pos**, dan **Catatan Verifikasi Segel Administrasi**).
+**The Last Report** adalah game visual novel berlatar Batavia tahun 1808. Pemain membandingkan **Laporan A** dan **Laporan B** dengan Surat Referensi Pengiriman Logistik, Catatan Pengeluaran, Daftar Petugas, dan Verifikasi Segel.
 
-Alur permainan berjalan dalam 4 fase waktu otomatis:
-1. **Morning (`PAGI`)** — Dialog pengantar + pilihan Trust #1 (`+0`/`+1`), investigasi awal (3 dokumen tersedia) hingga menemukan `CLUE_DATE`.
-2. **Midday (`SIANG`)** — Dialog siang + pilihan Trust #2 (`+0`/`+1`), seluruh 6 dokumen terbuka hingga menemukan seluruh 4 clue (`CLUE_DATE`, `CLUE_EXPENSE`, `CLUE_WORKERS`, `CLUE_SEAL`).
-3. **Afternoon (`SORE`)** — Konfrontasi politik bersama Daendels + pilihan Trust #3 (`+0`/`+1`).
-4. **Night (`MALAM`)** — Dialog malam + pilihan Trust #4 (`+0`/`+1`), dilanjutkan **Final Verdict** (drag-and-drop `Laporan A` atau `Laporan B` ke Daendels) yang menentukan **Winner / Failed** serta salah satu dari tiga ending: **The Report**, **The Confidant**, atau **Stay**.
+1. **Morning / PAGI:** dialog, pilihan Trust, tiga dokumen, penemuan `CLUE_DATE`.
+2. **Midday / SIANG:** enam dokumen dan pelengkapan empat clue.
+3. **Afternoon / SORE:** konfrontasi dan pilihan Trust.
+4. **Night / MALAM:** pilihan Trust, Final Verdict drag-and-drop, kemudian ending.
+
+Empat playthrough penuh selesai: **B/Trust 4 → Stay**, **B/Trust 0 → The Report**, **B/Trust 2 → The Confidant**, dan **A/Trust 4 → Failed/The Report**. Tidak digunakan cheat atau pengubahan state game.
 
 ---
 
 ## 3. Matriks Pemenuhan Kriteria Penilaian UAS
 
-| No | Kriteria Penilaian | Bobot | Implementasi di Project | Status |
-|----|--------------------|------:|-------------------------|--------|
-| 1 | **Menerapkan Main Menu** | 5 | Scene `Assets/Scenes/MainMenu/MainMenu.unity` & `MainMenuController.cs` (tombol *Mulai Permainan*, *Cara Bermain*, *Keluar*, BGM & SFX). | `[ ] Lulus / [ ] Revisi` |
-| 2 | **Menerapkan Character Movement** | 10 | `CharacterMovementController.cs` pada `DaendelsPortrait` (Main Menu) dan `DaendelsPortraitImage` (Final Verdict): entrance slide, idle breathing/sway, cursor-reactive parallax, dan reaksi mendekat saat kartu diseret ke Drop Zone. | `[ ] Lulus / [ ] Revisi` |
-| 3 | **Menerapkan Camera Movement** | 10 | `CameraMovementController.cs` pada `Main Camera`: cursor parallax, ambient drift, dynamic zoom & framing tiap waktu (*Morning–Night*), dan zoom pulse saat clue ditemukan. | `[ ] Lulus / [ ] Revisi` |
-| 4 | **Menerapkan Animation** | 15 | Unity `Animator` + `.anim` (`DaendelsAnimator.controller` / `DaendelsIdleBreath.anim`, `PanelPopupAnimator.controller` / `PanelFadePop.anim`), animasi transisi fase (`UiAnimationController.cs`), serta typewriter dialog (`DialogueManager.cs`). | `[ ] Lulus / [ ] Revisi` |
-| 5 | **Menerapkan Game Mechanics & Environment Design** | 25 | Investigasi 6 dokumen (`DocumentController.cs`), perbandingan bukti & 4 clue (`EvidenceController.cs`, `ClueTracker.cs`), progresi otomatis (`StoryProgressionController.cs`), Trust 0–4 (`TrustManager.cs`), drag-and-drop Final Verdict (`FinalVerdictController.cs`, `VerdictDraggableCard.cs`, `VerdictDropZone.cs`), HUD status (`GameplayHudController.cs`), dan perubahan background tiap waktu (`SectionBackgroundController.cs`). | `[ ] Lulus / [ ] Revisi` |
-| 6 | **Menerapkan Sound (BGM & SFX)** | 10 | `GameplayAudioController.cs`, `MainMenuController.cs`, `EndingPresentationController.cs`, `EvidenceController.cs`: BGM Main Menu, 4 BGM waktu, 3 BGM Ending, serta SFX interaksi (*click, page turn, chime, soft ping, stamp*). | `[ ] Lulus / [ ] Revisi` |
-| 7 | **Menerapkan Pause & Resume** | 5 | `PauseMenuController.cs`: tombol `PAUSE` di HUD & tombol keyboard `Esc`, menghentikan `Time.timeScale = 0` dan audio, mengunci input dialog, menyediakan *Lanjutkan*, *Mulai Ulang*, dan *Menu Utama*. | `[ ] Lulus / [ ] Revisi` |
-| 8 | **Menerapkan Game Over & Winner** | 5 | `EndingResolver.cs` & `EndingPresentationController.cs`: kondisi **Winner** (`INVESTIGATION COMPLETED` via Laporan B → ending *The Report / The Confidant / Stay*) dan **Failed / Game Over** (`VERDICT INCORRECT` via Laporan A → ending terbaik terkunci). | `[ ] Lulus / [ ] Revisi` |
-| 9 | **Kesesuaian Implementasi dengan GDD** | 15 | Kesesuaian narasi Batavia 1808, 6 dokumen (`LP-A/1808` s.d. `VS-1808`), aturan Morning/Midday, Trust 0–4, dan 3 ending sesuai GDD UTS. | `[ ] Lulus / [ ] Revisi` |
-| **Bonus** | **Genre selain 2D Side-scrolling** | **+50** | Genre **2D Visual Novel / Historical Mystery Investigation**. | `[ ] Terpenuhi` |
+**Aturan centang:** Lulus hanya untuk kriteria yang seluruh cakupannya sudah terbukti. Revisi berarti ada temuan atau masih perlu verifikasi, **bukan selalu berarti fitur rusak**. Centang ini bukan nilai/persetujuan dosen.
+
+| No | Kriteria Penilaian | Bobot | Implementasi / Hasil Pengujian | Status |
+|----|--------------------|------:|-------------------------------|--------|
+| 1 | **Menerapkan Main Menu** | 5 | Menu, panduan, dan mulai game berjalan; BGM/SFX belum diverifikasi. | [ ] Lulus / [x] Revisi — verifikasi audio |
+| 2 | **Menerapkan Character Movement** | 10 | Perubahan posisi terlihat; entrance, idle, dan hover Drop Zone belum diverifikasi lengkap. | [ ] Lulus / [x] Revisi — uji lanjutan |
+| 3 | **Menerapkan Camera Movement** | 10 | Perubahan framing terlihat; kehalusan dan zoom-pulse belum disahkan. | [ ] Lulus / [x] Revisi — uji lanjutan |
+| 4 | **Menerapkan Animation** | 15 | Typewriter/panel/banner tampil; banner transisi menumpuk dengan Clue Found. | [ ] Lulus / [x] Revisi — BUG-WEB-01 |
+| 5 | **Menerapkan Game Mechanics & Environment Design** | 25 | Enam dokumen, empat clue, progres empat fase, Trust, verdict, HUD dan latar teruji berjalan. | [x] Lulus / [ ] Revisi |
+| 6 | **Menerapkan Sound (BGM & SFX)** | 10 | Pemicu interaksi dijalankan, tetapi suara tidak didengarkan/direkam. | [ ] Lulus / [x] Revisi — belum terverifikasi |
+| 7 | **Menerapkan Pause & Resume** | 5 | Pause, blokir input, pembekuan visual, resume/restart/menu berjalan; aspek audio belum diuji. | [ ] Lulus / [x] Revisi — verifikasi audio |
+| 8 | **Menerapkan Game Over & Winner** | 5 | Verdict benar/salah dan ketiga ending berhasil dicapai. | [x] Lulus / [ ] Revisi |
+| 9 | **Kesesuaian Implementasi dengan GDD** | 15 | Alur inti sesuai deskripsi laporan; PDF GDD asli belum ditelaah menyeluruh. | [ ] Lulus / [x] Revisi — verifikasi GDD |
+| **Bonus** | **Genre selain 2D Side-scrolling** | **+50** | Visual Novel / Historical Mystery Investigation; penetapan bonus oleh penilai. | [x] Terpenuhi |
 
 ---
 
@@ -63,73 +70,86 @@ Alur permainan berjalan dalam 4 fase waktu otomatis:
 
 | Komponen | Spesifikasi |
 |---|---|
-| **Platform Uji 1** | Unity Editor `2022.3.62f3` (Windows) — Resolusi `1920×1080` (16:9) |
-| **Platform Uji 2** | Web Browser (`[Chrome / Edge / Firefox]`) via Link WebGL (`[Isi URL]`) |
-| **Resolusi Layar** | `[1920×1080 / Fullscreen]` |
-| **Perangkat** | `[Laptop / PC — OS, CPU, RAM]` |
+| **Platform Uji 1** | Unity Editor/Windows tidak diuji pada sesi ini |
+| **Platform Uji 2** | Chromium headless `161.0.8219.4`, Playwright `1.66.1`, WebGL itch.io |
+| **Resolusi Layar** | `1920×1080`, fullscreen; `document.fullscreenElement` aktif |
+| **Perangkat** | macOS `26.6.2`, ARM64; model CPU/RAM tidak dicatat |
+| **Rendering** | SwiftShader; bukan benchmark GPU pengguna |
+| **Build** | `https://html-classic.itch.zone/html/21584952/Build/WebGL/index.html?v=1797610155` |
+
+**Batas pengujian:** audio belum diverifikasi; detail entrance/idle/hover/zoom-pulse belum disahkan melalui video. Ending pada Trust 1/3 belum diuji. Tidak ada uji browser lain atau GPU nyata.
 
 ---
 
 ## 5. Rencana & Hasil Pengujian Fungsional (Test Cases)
 
-> **Petunjuk Pengisian:** Beri tanda **PASS** jika hasil aktual sesuai dengan hasil yang diharapkan, atau **FAIL** beserta catatan pada kolom *Temuan / Catatan*.
+**Arti centang:** PASS = seluruh aspek skenario terbukti; FAIL = ada penyimpangan; Parsial = sebagian terbukti; Belum = belum ada bukti cukup. Parsial/Belum tidak dihitung sebagai PASS. Skenario tetap mengikuti daftar awal; hasil rinci dan screenshot tersedia pada laporan auto testing.
 
 ### A. Main Menu & Navigasi
+
 | ID | Skenario Uji | Langkah Pengujian | Hasil yang Diharapkan | Hasil Aktual | Status |
 |---|---|---|---|---|---|
-| **MM-01** | Tampilan awal Main Menu | Jalankan game / buka link game | Scene `MainMenu` terbuka; background ruang kerja, judul `THE LAST REPORT`, tombol `MULAI PERMAINAN`, `CARA BERMAIN`, `KELUAR`, dan BGM menyala. | `[Isi hasil]` | `[PASS / FAIL]` |
-| **MM-02** | Panel Cara Bermain | Klik `CARA BERMAIN` lalu klik `TUTUP` | Panel panduan muncul rapi dengan SFX klik, lalu tertutup saat `TUTUP` ditekan. | `[Isi hasil]` | `[PASS / FAIL]` |
-| **MM-03** | Mulai Permainan | Klik `MULAI PERMAINAN` | Berpindah ke scene gameplay `Gina_CoreSystem_Test`, dimulai dari fase **Morning** (`PAGI`). | `[Isi hasil]` | `[PASS / FAIL]` |
+| **MM-01** | Tampilan awal Main Menu | Buka game | Menu, judul, tiga tombol, BGM tampil/aktif | Tampilan lengkap; BGM belum diverifikasi. | [ ] PASS / [ ] FAIL / [x] Parsial |
+| **MM-02** | Panel Cara Bermain | Klik Cara Bermain lalu Tutup | Panduan muncul/tertutup, SFX klik | Panel dan Tutup berfungsi; SFX belum diverifikasi. | [ ] PASS / [ ] FAIL / [x] Parsial |
+| **MM-03** | Mulai Permainan | Klik Mulai Permainan | Masuk gameplay Morning | PAGI, dialog dan HUD 0/4 tampil; nama scene internal tidak diinspeksi. | [x] PASS / [ ] FAIL |
 
 ### B. Character Movement, Camera Movement, & Animation
+
 | ID | Skenario Uji | Langkah Pengujian | Hasil yang Diharapkan | Hasil Aktual | Status |
 |---|---|---|---|---|---|
-| **CM-01** | Gerak karakter Daendels (Main Menu) | Amati Daendels saat masuk Main Menu & gerakkan kursor | Daendels meluncur masuk halus dari kanan, bernapas idle (`DaendelsIdleBreath`), dan bergerak paralaks halus mengikuti kursor. | `[Isi hasil]` | `[PASS / FAIL]` |
-| **CM-02** | Reaksi karakter di Drop Zone (Night) | Pada fase Final Verdict, seret kartu ke atas kotak Daendels lalu tarik keluar | Potret Daendels bergerak mendekat dan kotak highlight emas menyala saat kartu berada di atasnya; kembali normal saat keluar. | `[Isi hasil]` | `[PASS / FAIL]` |
-| **CAM-01** | Gerak & zoom kamera gameplay | Gerakkan kursor pada fase Morning, temukan clue, dan lanjut ke Midday/Afternoon/Night | Kamera bergeser paralaks halus tanpa menampakkan tepi kosong, melakukan zoom-pulse saat clue ditemukan, serta berubah framing tiap pergantian waktu. | `[Isi hasil]` | `[PASS / FAIL]` |
-| **ANM-01** | Transisi animasi antar waktu | Mulai game dan picu perpindahan ke Midday, Afternoon, Night | Muncul overlay fade-in/out dengan judul waktu (*PAGI*, *SIANG*, *SORE*, *MALAM*). | `[Isi hasil]` | `[PASS / FAIL]` |
-| **ANM-02** | Animasi pop-up UI & typewriter | Buka dialog dan temukan sebuah clue | Teks dialog tampil bertahap (*typewriter*); `ClueFoundPanel` dan `TrustToastPanel` muncul dengan animasi pop-in. | `[Isi hasil]` | `[PASS / FAIL]` |
+| **CM-01** | Gerak karakter Main Menu | Amati entrance/idle, gerakkan kursor | Slide masuk, breathing, parallax halus | Posisi berubah pada screenshot; entrance/idle/kehalusan belum disahkan. | [ ] PASS / [ ] FAIL / [x] Parsial |
+| **CM-02** | Reaksi Drop Zone | Seret kartu ke target lalu keluar | Mendekat, highlight, kembali normal | Drop diterima dan drop di luar memulihkan kartu; hover masuk–keluar belum diverifikasi terpisah. | [ ] PASS / [ ] FAIL / [x] Parsial |
+| **CAM-01** | Kamera dan zoom | Gerakkan kursor, temukan clue, lanjut fase | Parallax, zoom-pulse, framing tiap fase | Framing berubah dan sampel tanpa tepi kosong; zoom-pulse/kehalusan belum disahkan. | [ ] PASS / [ ] FAIL / [x] Parsial |
+| **ANM-01** | Transisi waktu | Picu pergantian fase | Banner/fade terbaca jelas | Banner SIANG menumpuk dengan Clue Found; BUG-WEB-01. | [ ] PASS / [x] FAIL |
+| **ANM-02** | Pop-up dan typewriter | Buka dialog, tambah Trust, temukan clue | Typewriter dan pop-in panel | Teks bertahap dan panel muncul; detail pop-in belum disahkan melalui video. | [ ] PASS / [ ] FAIL / [x] Parsial |
 
 ### C. Game Mechanics, Investigasi, Trust, & Environment Design
+
 | ID | Skenario Uji | Langkah Pengujian | Hasil yang Diharapkan | Hasil Aktual | Status |
 |---|---|---|---|---|---|
-| **INV-01** | Investigasi Morning (3 dokumen) | Selesaikan dialog Morning dan periksa daftar dokumen | Hanya 3 dokumen awal yang tampil (`Laporan A`, `Laporan B`, `Surat Referensi`); background `Pagi.png` aktif; HUD menunjukkan `0 / 4`. | `[Isi hasil]` | `[PASS / FAIL]` |
-| **INV-02** | Preview & baca dokumen | Klik masing-masing dokumen | Isi teks terbaca jelas, gambar dokumen (`Preserve Aspect`) tampil di kiri, SFX buka kertas berbunyi, dan Trust **tidak** berubah. | `[Isi hasil]` | `[PASS / FAIL]` |
-| **INV-03** | Perbandingan gagal / panduan | Bandingkan `Laporan A + Laporan B` | Tidak ada clue tercatat; muncul feedback panduan kontekstual. | `[Isi hasil]` | `[PASS / FAIL]` |
-| **INV-04** | Clue Morning (`CLUE_DATE`) | Bandingkan `Laporan A + Surat Referensi Logistik` | `ClueFoundPanel` + SFX chime muncul (`1 / 4`), lalu game otomatis berpindah ke **Midday** dan memutar dialog Midday. | `[Isi hasil]` | `[PASS / FAIL]` |
-| **INV-05** | Investigasi Midday (6 dokumen) | Selesaikan dialog Midday | Background berganti `Siang.png`; keenam dokumen kini tampil di daftar arsip. | `[Isi hasil]` | `[PASS / FAIL]` |
-| **INV-06** | Lengkapi 4 clue | Bandingkan `Laporan A` dengan `Catatan Pengeluaran`, `Daftar Petugas`, dan `Verifikasi Segel` | Total `Petunjuk: 4 / 4`; game otomatis lanjut ke **Afternoon** (`Sore.jpg`) dan memutar konfrontasi. | `[Isi hasil]` | `[PASS / FAIL]` |
-| **INV-07** | Konfrontasi Afternoon → Night | Selesaikan dialog & pilihan konfrontasi Afternoon | Otomatis masuk **Night** (`Malam .png`), memutar dialog malam, lalu membuka panel **Final Verdict**. | `[Isi hasil]` | `[PASS / FAIL]` |
-| **TRS-01** | Sistem Trust (0–4) | Pilih opsi empatik (+1) vs opsi formal (+0) pada 4 dialog section | Toast `Trust Daendels +1` & SFX ping muncul saat memilih opsi empatik; HUD terupdate hingga maksimal `4 / 4`. | `[Isi hasil]` | `[PASS / FAIL]` |
+| **INV-01** | Investigasi Morning | Selesaikan dialog Morning | Tiga dokumen, latar pagi, clue 0/4 | Tepat tiga arsip, PAGI dan 0/4 tampil. | [x] PASS / [ ] FAIL |
+| **INV-02** | Preview dokumen | Buka keenam dokumen | Teks terbaca, gambar proporsional, Trust tetap, SFX | Enam preview terbuka/tertutup dan Trust tetap 0; SFX belum diverifikasi. | [ ] PASS / [ ] FAIL / [x] Parsial |
+| **INV-03** | Perbandingan salah | Bandingkan A + B | Tidak ada clue; panduan tampil | Tetap 0/4 dan diarahkan membandingkan arsip pendukung. | [x] PASS / [ ] FAIL |
+| **INV-04** | CLUE_DATE | Bandingkan A + referensi | Clue 1/4, SFX, otomatis Midday | 1/4 dan SIANG/dialog berhasil; overlap visual dan audio belum disahkan. | [ ] PASS / [ ] FAIL / [x] Parsial |
+| **INV-05** | Investigasi Midday | Selesaikan dialog Midday | Latar siang dan enam dokumen | Enam arsip tampil pada SIANG. | [x] PASS / [ ] FAIL |
+| **INV-06** | Lengkapi empat clue | Bandingkan A + pengeluaran/petugas/segel | 4/4 dan otomatis Afternoon | Ketiga clue diterima, 4/4, masuk SORE/konfrontasi. | [x] PASS / [ ] FAIL |
+| **INV-07** | Afternoon → Night | Selesaikan konfrontasi/pilihan | Night, dialog, Final Verdict | MALAM dan kedua kartu verdict tersedia setelah dialog. | [x] PASS / [ ] FAIL |
+| **TRS-01** | Trust 0–4 | Pilih empatik/formal pada empat fase | +1/+0, toast dan SFX, maksimum 4 | Jalur Trust 0, 2, 4 dan toast terbukti; SFX belum diverifikasi. | [ ] PASS / [ ] FAIL / [x] Parsial |
 
 ### D. Sound (BGM & SFX)
+
 | ID | Skenario Uji | Langkah Pengujian | Hasil yang Diharapkan | Hasil Aktual | Status |
 |---|---|---|---|---|---|
-| **AUD-01** | BGM per fase & transisi Ending | Mainkan dari Main Menu hingga layar Ending | Musik berbeda sesuai konteks (Menu, Pagi, Siang, Sore, Malam); BGM gameplay berhenti saat BGM Ending dimulai. | `[Isi hasil]` | `[PASS / FAIL]` |
-| **AUD-02** | SFX interaksi | Klik tombol, buka dokumen, tambah Trust, temukan clue, serahkan verdict | Terdengar `ui-click`, `paper-page-turn`, `soft-ping`, `clue-found-chime`, dan `stamp-sound`. | `[Isi hasil]` | `[PASS / FAIL]` |
+| **AUD-01** | BGM fase/ending | Mainkan sampai ending | BGM sesuai konteks, tidak bertumpuk | Pemicu dijalankan; tidak didengarkan/direkam. | [ ] PASS / [ ] FAIL / [x] Belum |
+| **AUD-02** | SFX interaksi | Klik, buka arsip, Trust, clue, verdict | Kelima jenis SFX terdengar | Interaksi dijalankan; keluaran/identitas suara belum dinilai. | [ ] PASS / [ ] FAIL / [x] Belum |
 
 ### E. Pause & Resume
+
 | ID | Skenario Uji | Langkah Pengujian | Hasil yang Diharapkan | Hasil Aktual | Status |
 |---|---|---|---|---|---|
-| **PAU-01** | Aktivasi Pause via tombol & `Esc` | Klik tombol `PAUSE` di HUD atau tekan `Esc` | `PausePanel` muncul, animasi & musik berhenti sementara, UI di belakang tidak dapat diklik. | `[Isi hasil]` | `[PASS / FAIL]` |
-| **PAU-02** | Resume (`LANJUTKAN`) | Saat dijeda, klik `LANJUTKAN` atau tekan `Esc` lagi | `PausePanel` tertutup, musik & animasi berlanjut dari posisi terakhir. | `[Isi hasil]` | `[PASS / FAIL]` |
-| **PAU-03** | Restart & Main Menu dari Pause | Uji tombol `MULAI ULANG` dan `MENU UTAMA` | Permainan ter-reset bersih ke Morning (`MULAI ULANG`) atau kembali ke `MainMenu` (`MENU UTAMA`). | `[Isi hasil]` | `[PASS / FAIL]` |
+| **PAU-01** | Pause tombol/Esc | Klik Pause dan tekan Esc | Panel tampil, visual/audio berhenti, input terblokir | Kedua cara berfungsi; klik belakang terblokir; dua screenshot jeda identik. Audio belum diuji. | [ ] PASS / [ ] FAIL / [x] Parsial |
+| **PAU-02** | Resume | Lanjutkan dan Esc | Panel hilang, permainan/audio berlanjut | Panel tertutup, progres bertahan dan interaksi lanjut; audio belum diuji. | [ ] PASS / [ ] FAIL / [x] Parsial |
+| **PAU-03** | Restart/Menu Utama | Klik kedua tombol dari Pause | Reset Morning/kembali ke menu | Reset PAGI, clue/Trust 0; Menu Utama berfungsi. | [x] PASS / [ ] FAIL |
 
 ### F. Final Verdict, Winner / Game Over, & Replayability
+
 | ID | Skenario Uji | Langkah Pengujian | Hasil yang Diharapkan | Hasil Aktual | Status |
 |---|---|---|---|---|---|
-| **END-01** | Jalur Failed (`Report A`) | Seret **Laporan Proyek A** ke Daendels | Muncul dialog penolakan, status `VERDICT INCORRECT`, berakhir di **The Report** (*Professional One*) dengan background `Professional.png`. | `[Isi hasil]` | `[PASS / FAIL]` |
-| **END-02** | Jalur Winner (`Report B` + Trust `0–1`) | Seret **Laporan Proyek B** dengan Trust 0 atau 1 | Status `INVESTIGATION COMPLETED`, berakhir di **The Report** (*Professional One*) dengan BGM `ending-the-report`. | `[Isi hasil]` | `[PASS / FAIL]` |
-| **END-03** | Jalur Winner (`Report B` + Trust `2–3`) | Seret **Laporan Proyek B** dengan Trust 2 atau 3 | Status `INVESTIGATION COMPLETED`, berakhir di **The Confidant** (*Companion One*) dengan background `Confidant.png` & BGM `ending-the-confidant`. | `[Isi hasil]` | `[PASS / FAIL]` |
-| **END-04** | Jalur Winner (`Report B` + Trust `4`) | Seret **Laporan Proyek B** dengan Trust 4 | Status `INVESTIGATION COMPLETED`, berakhir di **Stay** (*Beloved One*) dengan background `Beloved.png` & BGM `ending-stay`. | `[Isi hasil]` | `[PASS / FAIL]` |
-| **END-05** | Replay (`MULAI PERMAINAN BARU`) | Setelah selesai 1 playthrough (memilih Laporan B), klik `MULAI PERMAINAN BARU` lalu main lagi sampai Final Verdict | Clue, Trust, BGM ending, dan kedua kartu (`Laporan A` & `Laporan B`) kembali utuh di posisi semula tanpa hilang. | `[Isi hasil]` | `[PASS / FAIL]` |
-| **END-06** | Kembali ke Menu (`MENU UTAMA`) | Pada layar akhir, klik `MENU UTAMA` | BGM ending berhenti dan kembali ke scene `MainMenu`. | `[Isi hasil]` | `[PASS / FAIL]` |
+| **END-01** | Failed / A | Seret A ke Daendels | Penolakan, VERDICT INCORRECT, The Report | A pada Trust 4 → Failed/The Report; Stay terkunci. | [x] PASS / [ ] FAIL |
+| **END-02** | Winner / B, Trust 0–1 | Seret B pada Trust rendah | Sukses, The Report, BGM terkait | B/Trust 0 → sukses/The Report; Trust 1 dan BGM belum diperiksa. | [ ] PASS / [ ] FAIL / [x] Parsial |
+| **END-03** | Winner / B, Trust 2–3 | Seret B pada Trust menengah | Sukses, The Confidant, BGM terkait | B/Trust 2 → sukses/The Confidant; Trust 3 dan BGM belum diperiksa. | [ ] PASS / [ ] FAIL / [x] Parsial |
+| **END-04** | Winner / B, Trust 4 | Seret B pada Trust maksimum | Sukses, Stay, BGM terkait | B/Trust 4 → sukses/Stay; BGM belum diperiksa. | [ ] PASS / [ ] FAIL / [x] Parsial |
+| **END-05** | Replay | Mulai Permainan Baru, main sampai verdict | Reset Trust/clue/BGM, kedua kartu pulih | Reset dan kartu pulih pada putaran berikut; BGM belum diperiksa. | [ ] PASS / [ ] FAIL / [x] Parsial |
+| **END-06** | Kembali ke Menu | Menu Utama pada hasil ending | Menu tampil, BGM ending berhenti | Menu tampil dan bisa mulai lagi; BGM belum diperiksa. | [ ] PASS / [ ] FAIL / [x] Parsial |
 
 ### G. Pengujian Akses Link WebGL (Non-Unity)
+
 | ID | Skenario Uji | Langkah Pengujian | Hasil yang Diharapkan | Hasil Aktual | Status |
 |---|---|---|---|---|---|
-| **WEB-01** | Akses URL di browser | Buka link game di browser tanpa Unity | Halaman loading WebGL selesai tanpa error, tampil proporsional (16:9), tombol *Fullscreen* berfungsi. | `[Isi hasil]` | `[PASS / FAIL]` |
-| **WEB-02** | Audio di browser | Klik tombol pertama di Main Menu | Audio BGM & SFX berputar normal setelah interaksi klik pertama (kebijakan autoplay browser). | `[Isi hasil]` | `[PASS / FAIL]` |
+| **WEB-01** | Akses URL/fullscreen | Buka URL, Run game, fullscreen | Memuat tanpa crash, proporsi 16:9, fullscreen bekerja | Empat playthrough selesai, fullscreen 1920×1080, tanpa pageerror/error console; ada warning framebuffer. | [x] PASS / [ ] FAIL |
+| **WEB-02** | Audio browser | Interaksi pertama pada menu | BGM/SFX normal setelah klik | Klik dilakukan; audio/autoplay belum didengarkan atau diukur. | [ ] PASS / [ ] FAIL / [x] Belum |
+
+**Rekap 29 skenario:** 9 PASS, 16 Parsial, 1 FAIL, 3 Belum. Dua edge case tambahan pada laporan otomatis lulus: clue duplikat tidak bertambah dan kartu kembali setelah drop di luar target.
 
 ---
 
@@ -137,52 +157,63 @@ Alur permainan berjalan dalam 4 fase waktu otomatis:
 
 | Aspek dalam GDD | Implementasi Aktual | Keterangan / Penyesuaian |
 |---|---|---|
-| Latar waktu & tempat (Batavia, 1808) | Sesuai — 4 fase waktu (`Pagi`, `Siang`, `Sore`, `Malam`) dengan aset visual & audio masing-masing. | `[Tambahkan catatan jika ada detail GDD spesifik]` |
-| 6 Dokumen & 4 Clue Investigasi | Sesuai — `REPORT_A`, `REPORT_B`, `REFERENCE_LETTER`, `EXPENSE_RECORD`, `WORKER_LIST`, `SEAL_VERIFICATION`. | `[Sesuai]` |
-| Sistem Trust (0–4) | Sesuai — 4 titik pilihan dialog (`+0`/`+1`) sepanjang permainan tanpa memberi Trust saat membuka dokumen. | `[Sesuai]` |
-| 3 Branching Ending | Sesuai — `The Report` (`Report A` / Trust 0–1), `The Confidant` (Trust 2–3), `Stay` (Trust 4). | `[Sesuai]` |
+| Batavia 1808 dan empat fase | Menu, dialog, HUD dan latar sesuai deskripsi | [x] Teramati; audio tiap fase belum diverifikasi |
+| Enam dokumen dan empat clue | Seluruhnya dioperasikan melalui UI | [x] Lulus aspek gameplay |
+| Trust 0–4 | Empatik/formal memengaruhi Trust; dokumen tidak menambah Trust | [x] Lulus aspek nilai dan toast; suara belum diverifikasi |
+| Tiga ending | The Report, The Confidant, Stay berhasil dicapai | [x] Lulus pencapaian tiga ending; boundary Trust 1/3 belum diuji |
+| Audit GDD asli menyeluruh | PDF GDD asli tidak ditelaah pada sesi ini | [ ] Disahkan / [x] Perlu verifikasi lanjutan |
 
 ---
 
 ## 7. Ringkasan Temuan Bug & Perbaikan Sebelum Pengumpulan
 
-| No | Temuan / Masalah | Tindakan Perbaikan | Status |
-|----|------------------|--------------------|--------|
-| 1 | Raycast tombol perbandingan terhalang & panel Final Verdict belum memblokir klik di belakangnya. | Mengaktifkan raycast blocker pada `FinalVerdictPanel` dan menyembunyikan panel investigasi saat masuk Night. | `Selesai` |
-| 2 | Atlas font `Cinzel` & `EB Garamond` berukuran terlalu besar sehingga terlihat pecah/ganda dan kehilangan glyph `—` / `·`. | Menambahkan `CrispFontAssetRepair.cs` (rebuild atlas `72pt Dynamic SDFAA`) serta fallback font TMP. | `Selesai` |
-| 3 | Sistem dialog & Trust belum terhubung ke alur Morning–Night serta tidak ada konfrontasi Afternoon. | Membuat `SectionDialogueController.cs` dengan 4 pilihan Trust (`+0`/`+1`) dan auto-advance per waktu. | `Selesai` |
-| 4 | Kartu Laporan B menghilang saat memulai permainan baru setelah dipilih pada playthrough sebelumnya. | Memperbarui `VerdictDraggableCard.ResetToHome()` & `FinalVerdictController.cs` untuk memulihkan anchor dan ukuran kartu secara penuh. | `Selesai` |
-| 5 | Kriteria UAS Pause, Camera Movement, Animation, dan Character Movement belum tersedia. | Mengimplementasikan `PauseMenuController`, `CameraMovementController`, `UiAnimationController`, `CharacterMovementController`, serta asset `Animator` & `.anim`. | `Selesai` |
+| No | Temuan / Masalah | Tindakan / Hasil | Status |
+|----|------------------|-----------------|--------|
+| BUG-WEB-01 | Banner SIANG bertumpuk dengan judul/deskripsi Clue Found sesaat setelah A + referensi dibandingkan | Usulan: pisahkan urutan/tata letak clue dan banner; belum ada perubahan kode atau retest perbaikan. [Bukti](QA_Browser/FS-09-date-clue.png) | [x] Open / [ ] Selesai — Minor |
+| OBS-AUDIO-01 | 17 pesan “Trying to get length of sound which is not loaded yet.” | Perlu dengarkan/rekam BGM/SFX; pesan bukan bukti audio pasti gagal. | [x] Perlu verifikasi |
+| OBS-WEBGL-01 | Warning framebuffer WebGL | Tidak menyebabkan crash/blank pada empat playthrough; perlu reproduksi pada browser GPU nyata. | [x] Perlu verifikasi |
+
+**Catatan riwayat:** lima perbaikan pada template awal (raycast, atlas font, dialog/Trust, kartu B, dan fitur UAS) adalah riwayat implementasi, bukan otomatis hasil regression test. Sesi ini membuktikan investigasi/verdict dapat dioperasikan, teks utama terbaca, progres empat fase berjalan, dan replay memulihkan kartu. Detail teknis/audio lainnya belum disahkan.
 
 ---
 
 ## 8. Lampiran Screenshot Bukti Pengujian
 
-> *Tempelkan screenshot hasil uji di Unity Editor / WebGL Browser pada masing-masing bagian di bawah ini sebelum dikumpulkan.*
+Semua bukti gameplay berikut fullscreen **1920×1080**. Daftar rinci ada pada [laporan otomatis](AUTO_TESTING_THE_LAST_REPORT.md).
 
 1. **Main Menu & Cara Bermain**
-   - `[Sisipkan Screenshot Main Menu]`
-2. **Gameplay — Morning / Midday (Panel Dokumen, Clue Found, & HUD)**
-   - `[Sisipkan Screenshot Investigasi & Clue Found]`
-3. **Gameplay — Dialog Pilihan Trust & Animasi Transisi Waktu**
-   - `[Sisipkan Screenshot Dialog & Banner Transisi]`
-4. **Pause & Resume Menu**
-   - `[Sisipkan Screenshot PausePanel]`
-5. **Night — Final Verdict (Drag-and-Drop Laporan A & B + Reaksi Daendels)**
-   - `[Sisipkan Screenshot Final Verdict]`
-6. **Layar Ending (Game Over / Winner — The Report, The Confidant, Stay)**
-   - `[Sisipkan Screenshot Ending Screen]`
-7. **Link WebGL Berjalan di Browser**
-   - `[Sisipkan Screenshot Game Berjalan di Browser dengan URL terlihat]`
+   - [x] [Main Menu](QA_Browser/FS-01-main-menu.png)
+   - [x] [Cara Bermain](QA_Browser/FS-02-cara-bermain.png)
+2. **Morning / Midday & Clue Found**
+   - [x] [Morning](QA_Browser/FS-06-investigation-morning.png)
+   - [x] [Enam arsip Midday](QA_Browser/FS-12-midday-six-documents.png)
+   - [x] [Clue dan bug transisi](QA_Browser/FS-09-date-clue.png)
+3. **Pilihan Trust & Transisi**
+   - [x] [Pilihan](QA_Browser/FS-05-morning-choice.png)
+   - [x] [Trust maksimum](QA_Browser/FS-18-trust-four-toast.png)
+   - [x] [Banner PAGI setelah restart](QA_Browser/FS-44-restart-reset.png)
+4. **Pause & Resume**
+   - [x] [Pause](QA_Browser/FS-42-pause-blocked-click.png)
+   - [x] [Resume](QA_Browser/FS-51-escape-resume.png)
+5. **Final Verdict**
+   - [x] [Kedua kartu](QA_Browser/FS-19-final-verdict.png)
+   - [x] [Kartu pulih setelah replay](QA_Browser/FS-30-replay-verdict-trust0.png)
+6. **Layar Ending**
+   - [x] [The Report — sukses](QA_Browser/FS-31-report-success-trust0.png)
+   - [x] [The Confidant](QA_Browser/FS-33-confidant-result.png)
+   - [x] [Stay](QA_Browser/FS-24-stay-result.png)
+   - [x] [Verdict salah](QA_Browser/FS-35-failed-result.png)
+7. **Akses WebGL**
+   - [x] Game dimuat dari URL itch.io yang dicatat pada informasi proyek.
+   - [ ] Screenshot dengan address bar URL terlihat — tidak tersedia pada browser headless fullscreen; tidak direkayasa.
 
 ---
 
 ## 9. Kesimpulan Pengujian
 
-Berdasarkan hasil pengujian terhadap seluruh modul dan 9 kriteria penilaian UAS mata kuliah **Pengembangan Aplikasi Permainan**, game **The Last Report** dinyatakan:
-
-- **[ ] Layak Dikumpulkan (Seluruh kriteria PASS)**
-- **[ ] Perlu Perbaikan Minor** *(sebutkan catatan jika ada)*
+- [ ] **Layak Dikumpulkan (Seluruh kriteria PASS)** — belum dapat disahkan.
+- [x] **Perlu Perbaikan Minor** — overlap banner transisi dan Clue Found.
+- [x] **Perlu Verifikasi Lanjutan** — audio, detail animasi/hover/zoom-pulse dan audit GDD.
 
 **Catatan Tambahan Penguji:**
-> `[Tulis ringkasan atau kesan akhir pengujian di sini]`
+> Empat playthrough selesai tanpa blocker alur: ketiga ending dan jalur salah berhasil dicapai. Centang mengikuti bukti pengujian, bukan asumsi dari kode. Status Parsial/Belum bukan PASS. Kelayakan akhir tetap menunggu perbaikan visual dan pemeriksaan aspek yang belum terverifikasi oleh QA manusia.
