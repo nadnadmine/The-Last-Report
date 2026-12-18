@@ -41,6 +41,7 @@ public class StoryProgressionController : MonoBehaviour
 
     [Header("References")]
     [SerializeField] private TrustManager trustManager;
+    [SerializeField] private ProgressionManager progressionManager;
 
     [Header("Story Progress")]
     [SerializeField] private StorySection currentSection = StorySection.Morning;
@@ -90,6 +91,25 @@ public class StoryProgressionController : MonoBehaviour
         ValidateConfiguration();
     }
 
+    private void Start()
+    {
+        ResolveProgressionManager();
+
+        if (progressionManager != null)
+            progressionManager.SyncSection(currentSection);
+    }
+
+    private void ResolveProgressionManager()
+    {
+        if (progressionManager != null)
+            return;
+
+        progressionManager = ProgressionManager.Instance;
+
+        if (progressionManager == null)
+            progressionManager = FindObjectOfType<ProgressionManager>();
+    }
+
     private void OnValidate()
     {
         ValidateConfiguration();
@@ -120,6 +140,11 @@ public class StoryProgressionController : MonoBehaviour
                 this
             );
         }
+
+        ResolveProgressionManager();
+
+        if (progressionManager != null)
+            progressionManager.ResetProgress();
 
         if (previousSection != currentSection)
         {
@@ -166,6 +191,19 @@ public class StoryProgressionController : MonoBehaviour
         if (!foundClueIds.Add(normalizedId))
         {
             Debug.Log("StoryProgressionController: Clue already registered: " + normalizedId, this);
+            return false;
+        }
+
+        ResolveProgressionManager();
+
+        if (progressionManager != null &&
+            !progressionManager.RegisterClueFound(normalizedId))
+        {
+            foundClueIds.Remove(normalizedId);
+            Debug.LogError(
+                "StoryProgressionController: Clue gagal disinkronkan ke ProgressionManager.",
+                this
+            );
             return false;
         }
 
@@ -307,6 +345,18 @@ public class StoryProgressionController : MonoBehaviour
             return false;
         }
 
+        ResolveProgressionManager();
+
+        if (progressionManager != null &&
+            !progressionManager.SubmitFinalVerdict(verdict == FinalVerdict.ReportB))
+        {
+            Debug.LogWarning(
+                "StoryProgressionController: ProgressionManager menolak Final Verdict.",
+                this
+            );
+            return false;
+        }
+
         finalVerdict = verdict;
         Debug.Log("StoryProgressionController: Final Verdict submitted: " + verdict, this);
 
@@ -384,6 +434,11 @@ public class StoryProgressionController : MonoBehaviour
 
         StorySection previousSection = currentSection;
         currentSection = newSection;
+
+        ResolveProgressionManager();
+
+        if (progressionManager != null)
+            progressionManager.SyncSection(newSection);
 
         Debug.Log(
             "StoryProgressionController: Section changed from " + previousSection +

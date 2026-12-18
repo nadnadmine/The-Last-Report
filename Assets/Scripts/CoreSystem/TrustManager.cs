@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -8,6 +9,7 @@ using UnityEngine;
 /// </summary>
 public class TrustManager : MonoBehaviour
 {
+    public static TrustManager Instance { get; private set; }
     [Header("Trust Settings")]
     [Tooltip("Current Trust value. This is serialized so it can be inspected in Unity.")]
     public int trustValue = 0;
@@ -25,12 +27,28 @@ public class TrustManager : MonoBehaviour
     /// </summary>
     public event Action<int, int> OnTrustChanged;
 
+    private readonly HashSet<string> appliedActionIds =
+        new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
     public int CurrentTrust => trustValue;
 
     private void Awake()
     {
+        if (Instance != null && Instance != this)
+        {
+            Debug.LogError("TrustManager: Terdapat lebih dari satu instance.", this);
+            return;
+        }
+
+        Instance = this;
         ValidateSettings();
         trustValue = ClampToRange(trustValue);
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
     }
 
     private void OnValidate()
@@ -86,7 +104,31 @@ public class TrustManager : MonoBehaviour
     /// </summary>
     public void ResetTrust()
     {
+        appliedActionIds.Clear();
         SetTrust(minTrust);
+    }
+
+    /// <summary>
+    /// Applies a Trust change only once for each unique action ID.
+    /// </summary>
+    public bool TryApplyTrustOnce(string actionId, int amount)
+    {
+        if (string.IsNullOrWhiteSpace(actionId))
+        {
+            Debug.LogWarning("TrustManager: Action ID tidak boleh kosong.");
+            return false;
+        }
+
+        string normalizedId = actionId.Trim();
+
+        if (!appliedActionIds.Add(normalizedId))
+        {
+            Debug.Log("TrustManager: Action sudah pernah diterapkan: " + normalizedId);
+            return false;
+        }
+
+        AddTrust(amount);
+        return true;
     }
 
     /// <summary>

@@ -48,6 +48,9 @@ public class EndingResolver : MonoBehaviour
     [Tooltip("Highest Trust value supported by the current narrative rules.")]
     [SerializeField] private int maximumSupportedTrust = 4;
 
+    [Tooltip("Maximum raw Trust from the current local dialogue choices.")]
+    [SerializeField] private int maximumRawTrust = 15;
+
     [Tooltip("Trust values from zero through this value resolve to The Report when Report B is correct.")]
     [SerializeField] private int reportTrustMaximum = 1;
 
@@ -152,15 +155,30 @@ public class EndingResolver : MonoBehaviour
 
         if (trustManager != null)
         {
-            trustAtResolution = trustManager.GetTrust();
+            int rawTrust = trustManager.GetTrust();
+
+            if (rawTrust < 0 || rawTrust > maximumRawTrust || maximumRawTrust <= 0)
+            {
+                trustAtResolution = -1;
+                Debug.LogError(
+                    "EndingResolver: Raw Trust is outside the configured range 0-" +
+                    maximumRawTrust + ". The Report ending will be used.",
+                    this
+                );
+            }
+            else
+            {
+                // Convert the local 0-15 Trust scale to the narrative 0-4 scale.
+                trustAtResolution = Mathf.RoundToInt(
+                    rawTrust * (float)maximumSupportedTrust / maximumRawTrust
+                );
+            }
         }
         else
         {
-            // Safe fallback: do not grant a higher ending if Trust is unavailable.
             trustAtResolution = 0;
             Debug.LogError(
-                "EndingResolver: TrustManager reference is missing. Trust is treated as 0; " +
-                "the resolver will use the safest ending (The Report). Assign TrustManager in the Inspector.",
+                "EndingResolver: TrustManager reference is missing. Trust is treated as 0.",
                 this
             );
         }
