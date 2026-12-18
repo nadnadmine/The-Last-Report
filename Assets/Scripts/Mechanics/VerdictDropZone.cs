@@ -15,6 +15,7 @@ public class VerdictDropZone : MonoBehaviour, IDropHandler, IPointerEnterHandler
 
     [Header("Optional Visual Highlight")]
     [SerializeField] private GameObject dropZoneHighlight;
+    [SerializeField] private CharacterMovementController daendelsMovement;
 
     private Image dropZoneImage;
 
@@ -37,6 +38,9 @@ public class VerdictDropZone : MonoBehaviour, IDropHandler, IPointerEnterHandler
         if (dropZoneHighlight != null)
             dropZoneHighlight.SetActive(false);
 
+        if (daendelsMovement != null)
+            daendelsMovement.SetApproachReaction(false);
+
         if (verdictController == null || eventData.pointerDrag == null)
             return;
 
@@ -52,13 +56,22 @@ public class VerdictDropZone : MonoBehaviour, IDropHandler, IPointerEnterHandler
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        if (dropZoneHighlight != null && eventData.pointerDrag != null)
-            dropZoneHighlight.SetActive(true);
+        if (eventData.pointerDrag != null)
+        {
+            if (dropZoneHighlight != null)
+                dropZoneHighlight.SetActive(true);
+
+            if (daendelsMovement != null)
+                daendelsMovement.SetApproachReaction(true);
+        }
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
         if (dropZoneHighlight != null)
             dropZoneHighlight.SetActive(false);
+
+        if (daendelsMovement != null)
+            daendelsMovement.SetApproachReaction(false);
     }
 }

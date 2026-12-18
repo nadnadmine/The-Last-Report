@@ -22,6 +22,11 @@ public class FinalVerdictController : MonoBehaviour
     [SerializeField] private TMP_Text verdictFeedbackDescriptionText;
     [SerializeField] private TMP_Text interactionStatusText;
 
+    [Header("Investigation UI - Optional")]
+    [SerializeField] private GameObject documentInvestigationPanel;
+    [SerializeField] private GameObject documentInspectionPanel;
+    [SerializeField] private DocumentController documentController;
+
     [Header("Draggable Report Cards")]
     [SerializeField] private VerdictDraggableCard reportACard;
     [SerializeField] private VerdictDraggableCard reportBCard;
@@ -205,6 +210,9 @@ public class FinalVerdictController : MonoBehaviour
     {
         if (newSection == StorySection.Night)
         {
+            HideInvestigationUI();
+            ResetReportCardsToHome();
+
             if (finalVerdictPanel != null)
                 finalVerdictPanel.SetActive(true);
 
@@ -216,19 +224,27 @@ public class FinalVerdictController : MonoBehaviour
 
             SetInteractionStatus("Seret laporan yang paling valid ke arah Daendels.");
         }
-        else if (newSection != StorySection.Completed &&
-                 showPanelOnlyAtNight && finalVerdictPanel != null)
+        else if (newSection == StorySection.Completed)
         {
-            // Keep the panel visible after a verdict is accepted so its result
-            // feedback remains visible while StoryProgression moves to Completed.
-            finalVerdictPanel.SetActive(false);
+            HideInvestigationUI();
+        }
+        else
+        {
+            if (showPanelOnlyAtNight && finalVerdictPanel != null)
+            {
+                // Keep the panel visible after a verdict is accepted so its result
+                // feedback remains visible while StoryProgression moves to Completed.
+                finalVerdictPanel.SetActive(false);
+            }
+
+            RestoreInvestigationUI(false);
         }
     }
 
     private void HandleProgressReset()
     {
         hasSubmittedVerdict = false;
-        SetReportCardsLocked(false);
+        ResetReportCardsToHome();
 
         if (verdictFeedbackPanel != null)
             verdictFeedbackPanel.SetActive(false);
@@ -244,15 +260,61 @@ public class FinalVerdictController : MonoBehaviour
             );
         }
 
+        RestoreInvestigationUI(true);
         SetInteractionStatus("Final Verdict akan tersedia pada Night Section.");
     }
 
     private void RefreshPanelForCurrentSection()
     {
-        if (!showPanelOnlyAtNight || finalVerdictPanel == null || storyProgression == null)
+        if (storyProgression == null)
             return;
 
-        finalVerdictPanel.SetActive(storyProgression.CurrentSection == StorySection.Night);
+        bool isNight = storyProgression.CurrentSection == StorySection.Night;
+        bool isCompleted = storyProgression.CurrentSection == StorySection.Completed;
+
+        if (showPanelOnlyAtNight && finalVerdictPanel != null)
+            finalVerdictPanel.SetActive(isNight);
+
+        if (isNight || isCompleted)
+            HideInvestigationUI();
+        else
+            RestoreInvestigationUI(false);
+    }
+
+    private void HideInvestigationUI()
+    {
+        if (documentController != null)
+            documentController.CloseDocument();
+
+        if (documentInspectionPanel != null)
+            documentInspectionPanel.SetActive(false);
+
+        if (documentInvestigationPanel != null)
+            documentInvestigationPanel.SetActive(false);
+    }
+
+    private void RestoreInvestigationUI(bool closeOpenDocument)
+    {
+        if (closeOpenDocument)
+        {
+            if (documentController != null)
+                documentController.CloseDocument();
+
+            if (documentInspectionPanel != null)
+                documentInspectionPanel.SetActive(false);
+        }
+
+        if (documentInvestigationPanel != null)
+            documentInvestigationPanel.SetActive(true);
+    }
+
+    private void ResetReportCardsToHome()
+    {
+        if (reportACard != null)
+            reportACard.ResetToHome();
+
+        if (reportBCard != null)
+            reportBCard.ResetToHome();
     }
 
     private void SetReportCardsLocked(bool locked)

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
@@ -49,6 +50,7 @@ public class EndingPresentationController : MonoBehaviour
 
     [Header("Ending Visuals - Optional")]
     [SerializeField] private Image endingBackgroundImage;
+    [SerializeField] private Image endingResultBackgroundImage;
     [SerializeField] private Image daendelsEndingImage;
     [SerializeField] private Sprite reportEndingBackground;
     [SerializeField] private Sprite confidantEndingBackground;
@@ -73,6 +75,9 @@ public class EndingPresentationController : MonoBehaviour
     [SerializeField] private TMP_Text verdictSummaryText;
     [SerializeField] private TMP_Text trustSummaryText;
     [Min(0)] [SerializeField] private int maximumDisplayTrust = 4;
+
+    [Header("Scene Navigation - Optional")]
+    [SerializeField] private string mainMenuSceneName = "MainMenu";
 
     private readonly List<DialogueLine> currentLines = new List<DialogueLine>();
     private int currentLineIndex;
@@ -229,6 +234,12 @@ public class EndingPresentationController : MonoBehaviour
         {
             endingBackgroundImage.sprite = background;
             endingBackgroundImage.enabled = true;
+        }
+
+        if (endingResultBackgroundImage != null && background != null)
+        {
+            endingResultBackgroundImage.sprite = background;
+            endingResultBackgroundImage.enabled = true;
         }
 
         if (daendelsEndingImage != null && daendels != null)
@@ -472,8 +483,36 @@ public class EndingPresentationController : MonoBehaviour
         if (nextLineButton != null)
             nextLineButton.interactable = false;
 
+        if (endingMusicSource != null)
+            endingMusicSource.Stop();
+
         RestoreExistingDialogue();
 
         Debug.Log("EndingPresentationController: Ending presentation reset for a new playthrough.", this);
+    }
+
+    /// <summary>Loads the Main Menu scene when invoked from the ending screen.</summary>
+    public void ReturnToMainMenu()
+    {
+        if (endingMusicSource != null)
+            endingMusicSource.Stop();
+
+        if (string.IsNullOrWhiteSpace(mainMenuSceneName))
+        {
+            Debug.LogWarning("EndingPresentationController: Main Menu scene name is empty.", this);
+            return;
+        }
+
+        if (!Application.CanStreamedLevelBeLoaded(mainMenuSceneName))
+        {
+            Debug.LogError(
+                "EndingPresentationController: Scene '" + mainMenuSceneName +
+                "' is not in Build Settings.",
+                this
+            );
+            return;
+        }
+
+        SceneManager.LoadScene(mainMenuSceneName);
     }
 }

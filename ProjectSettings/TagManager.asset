@@ -41,3 +41,12 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
+  - name: Background
+    uniqueID: 3401045819
+    locked: 0
+  - name: Environment
+    uniqueID: 2500769369
+    locked: 0
+  - name: Character
+    uniqueID: 2828210647
+    locked: 0

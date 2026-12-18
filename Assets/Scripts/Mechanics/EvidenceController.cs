@@ -66,6 +66,28 @@ public class EvidenceController : MonoBehaviour
         RefreshSelectionUI();
     }
 
+    private void OnEnable()
+    {
+        if (clueTracker != null)
+        {
+            clueTracker.OnCluesReset -= HandleCluesReset;
+            clueTracker.OnCluesReset += HandleCluesReset;
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (clueTracker != null)
+            clueTracker.OnCluesReset -= HandleCluesReset;
+    }
+
+    private void HandleCluesReset()
+    {
+        CancelInvoke(nameof(HideClueFeedback));
+        HideClueFeedback();
+        ClearSelection(true);
+    }
+
     private void OnValidate()
     {
         if (comparisonRules == null || comparisonRules.Length == 0)
@@ -133,7 +155,7 @@ public class EvidenceController : MonoBehaviour
 
         if (matchedRule == null)
         {
-            SetFeedback("Belum ditemukan ketidaksesuaian yang tercantum dalam petunjuk investigasi.");
+            SetFeedback(GetUnmatchedComparisonFeedback(firstSelectedDocumentId, secondSelectedDocumentId));
             Debug.Log(
                 "EvidenceController: No clue rule matched '" + firstSelectedDocumentId +
                 "' and '" + secondSelectedDocumentId + "'.",
@@ -154,7 +176,12 @@ public class EvidenceController : MonoBehaviour
         bool newlyRegistered = clueTracker.TryRegisterClue(matchedRule.clueId);
         if (newlyRegistered)
         {
-            SetFeedback(matchedRule.findingTitle + " — CLUE FOUND!");
+            string feedbackTitle = string.IsNullOrWhiteSpace(matchedRule.findingTitle)
+                ? "CLUE FOUND!"
+                : matchedRule.findingTitle.IndexOf("CLUE FOUND", StringComparison.OrdinalIgnoreCase) >= 0
+                    ? matchedRule.findingTitle
+                    : matchedRule.findingTitle + " — CLUE FOUND!";
+            SetFeedback(feedbackTitle);
             ShowClueFeedback(matchedRule);
             Debug.Log(
                 "EvidenceController: Valid clue found: " + matchedRule.clueId + ".",
@@ -282,6 +309,37 @@ public class EvidenceController : MonoBehaviour
             clearSelectionButton.onClick.RemoveListener(ClearComparisonSelection);
             clearSelectionButton.onClick.AddListener(ClearComparisonSelection);
         }
+    }
+
+    private static string GetUnmatchedComparisonFeedback(string firstId, string secondId)
+    {
+        bool isReportPair =
+            (IdEquals(firstId, InvestigationDocumentIds.ReportA) && IdEquals(secondId, InvestigationDocumentIds.ReportB)) ||
+            (IdEquals(firstId, InvestigationDocumentIds.ReportB) && IdEquals(secondId, InvestigationDocumentIds.ReportA));
+
+        if (isReportPair)
+        {
+            return "Laporan A dan Laporan B saling bertentangan. Bandingkan dengan dokumen arsip pendukung untuk membuktikan mana yang benar.";
+        }
+
+        bool isReportBWithSupporting =
+            (IdEquals(firstId, InvestigationDocumentIds.ReportB) && IsSupportingDocument(secondId)) ||
+            (IdEquals(secondId, InvestigationDocumentIds.ReportB) && IsSupportingDocument(firstId));
+
+        if (isReportBWithSupporting)
+        {
+            return "Data pada Laporan B sesuai dengan dokumen pendukung ini. Bandingkan dokumen pendukung dengan Laporan A untuk mencatat ketidaksesuaian.";
+        }
+
+        return "Belum ditemukan ketidaksesuaian yang tercantum dalam petunjuk investigasi.";
+    }
+
+    private static bool IsSupportingDocument(string documentId)
+    {
+        return IdEquals(documentId, InvestigationDocumentIds.ReferenceLetter) ||
+               IdEquals(documentId, InvestigationDocumentIds.ExpenseRecord) ||
+               IdEquals(documentId, InvestigationDocumentIds.WorkerList) ||
+               IdEquals(documentId, InvestigationDocumentIds.SealVerification);
     }
 
     private static bool IdEquals(string left, string right)

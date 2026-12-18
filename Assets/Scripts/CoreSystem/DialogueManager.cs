@@ -50,6 +50,9 @@ public class DialogueManager : MonoBehaviour
     public DialogueNode[] dialogueNodes;
 
     [Header("Development Settings")]
+    [Tooltip("Automatically begin startDialogueID in Start(). Disable when SectionDialogueController drives dialogue.")]
+    [SerializeField] private bool autoStartOnStart = true;
+
     [Tooltip("Keep enabled only for Gina_CoreSystem_Test. Disable this on production gameplay scenes.")]
     [SerializeField] private bool useTestDialogueFallback = true;
 
@@ -89,6 +92,9 @@ public class DialogueManager : MonoBehaviour
 
     private void Start()
     {
+        if (!autoStartOnStart)
+            return;
+
         if ((dialogueNodes == null || dialogueNodes.Length == 0) && useTestDialogueFallback)
         {
             CreateTestDialogue();
@@ -123,13 +129,66 @@ public class DialogueManager : MonoBehaviour
         ShowDialogue(startDialogueID);
     }
 
+    /// <summary>
+    /// Loads and starts a dialogue sequence at runtime (used by SectionDialogueController).
+    /// </summary>
+    public bool StartDialogueSequence(DialogueNode[] nodes, string entryDialogueId)
+    {
+        if (nodes == null || nodes.Length == 0)
+        {
+            Debug.LogError("DialogueManager: StartDialogueSequence received empty nodes.", this);
+            return false;
+        }
+
+        if (speakerNameText == null || dialogueText == null)
+        {
+            Debug.LogError(
+                "DialogueManager: SpeakerNameText atau DialogueText belum dihubungkan.",
+                this
+            );
+            return false;
+        }
+
+        dialogueNodes = nodes;
+        startDialogueID = entryDialogueId;
+
+        if (!BuildDialogueLookup())
+            return false;
+
+        if (!dialogueLookup.ContainsKey(entryDialogueId))
+        {
+            Debug.LogError(
+                "DialogueManager: Entry Dialogue ID '" + entryDialogueId + "' tidak ditemukan.",
+                this
+            );
+            return false;
+        }
+
+        enabled = true;
+        ShowDialogue(entryDialogueId);
+        return true;
+    }
+
+    /// <summary>Cancels any active typing or choice buttons without raising OnDialogueFinished.</summary>
+    public void StopDialogue()
+    {
+        ClearChoices();
+        StopTyping();
+        dialogueFinished = true;
+        currentDialogueID = string.Empty;
+        nextDialogueID = string.Empty;
+    }
+
     private void Update()
     {
-        if (!Input.GetMouseButtonDown(0))
+        if (PauseMenuController.IsGamePaused)
+            return;
+
+        if (!Input.GetMouseButtonDown(0) && !Input.GetKeyDown(KeyCode.Space) && !Input.GetKeyDown(KeyCode.Return))
             return;
 
         // Clicking a generated choice button must not also advance the dialogue.
-        if (IsPointerOverButton())
+        if (Input.GetMouseButtonDown(0) && IsPointerOverButton())
             return;
 
         if (waitingForChoice || dialogueFinished)
@@ -582,21 +641,21 @@ public class DialogueManager : MonoBehaviour
                     {
                         choiceText = "Periksa bukti terlebih dahulu.",
                         nextDialogueID = "morning_003a",
-                        trustChange = 10
+                        trustChange = 1
                     },
 
                     new DialogueChoice
                     {
                         choiceText = "Saya mempercayai keputusan Anda.",
                         nextDialogueID = "morning_003b",
-                        trustChange = 5
+                        trustChange = 0
                     },
 
                     new DialogueChoice
                     {
                         choiceText = "Saya akan membantu menyelidikinya.",
                         nextDialogueID = "morning_003c",
-                        trustChange = 15
+                        trustChange = 1
                     }
                 }
             },

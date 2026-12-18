@@ -20,11 +20,16 @@ public class VerdictDraggableCard : MonoBehaviour, IBeginDragHandler, IDragHandl
     private CanvasGroup canvasGroup;
     private Canvas rootCanvas;
 
-    private Transform originalParent;
-    private int originalSiblingIndex;
-    private Vector3 originalLocalPosition;
-    private Quaternion originalLocalRotation;
-    private Vector3 originalLocalScale;
+    private Transform homeParent;
+    private int homeSiblingIndex;
+    private Vector2 homeAnchorMin;
+    private Vector2 homeAnchorMax;
+    private Vector2 homeAnchoredPosition;
+    private Vector2 homeSizeDelta;
+    private Vector2 homePivot;
+    private Quaternion homeLocalRotation;
+    private Vector3 homeLocalScale;
+    private bool hasCapturedHomeLayout;
 
     private float originalAlpha;
     private bool originalInteractable;
@@ -41,6 +46,8 @@ public class VerdictDraggableCard : MonoBehaviour, IBeginDragHandler, IDragHandl
         canvasGroup = GetComponent<CanvasGroup>();
         rootCanvas = GetComponentInParent<Canvas>()?.rootCanvas;
 
+        CaptureHomeLayoutIfNeeded();
+
         if (reportVerdict != FinalVerdict.ReportA && reportVerdict != FinalVerdict.ReportB)
         {
             Debug.LogError(
@@ -52,6 +59,16 @@ public class VerdictDraggableCard : MonoBehaviour, IBeginDragHandler, IDragHandl
         if (verdictController == null)
         {
             Debug.LogWarning("VerdictDraggableCard: FinalVerdictController reference is not assigned.", this);
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (isDragging)
+        {
+            RestoreOriginalTransform();
+            isDragging = false;
+            dropAccepted = false;
         }
     }
 
@@ -69,11 +86,10 @@ public class VerdictDraggableCard : MonoBehaviour, IBeginDragHandler, IDragHandl
             return;
         }
 
-        originalParent = transform.parent;
-        originalSiblingIndex = transform.GetSiblingIndex();
-        originalLocalPosition = transform.localPosition;
-        originalLocalRotation = transform.localRotation;
-        originalLocalScale = transform.localScale;
+        CaptureHomeLayoutIfNeeded();
+
+        Vector2 currentRectSize = rectTransform.rect.size;
+        Vector3 currentWorldPosition = rectTransform.position;
 
         originalAlpha = canvasGroup.alpha;
         originalInteractable = canvasGroup.interactable;
@@ -88,7 +104,7 @@ public class VerdictDraggableCard : MonoBehaviour, IBeginDragHandler, IDragHandl
                 out Vector3 pointerWorldPosition
             ))
         {
-            pointerOffset = rectTransform.position - pointerWorldPosition;
+            pointerOffset = currentWorldPosition - pointerWorldPosition;
         }
         else
         {
@@ -97,6 +113,11 @@ public class VerdictDraggableCard : MonoBehaviour, IBeginDragHandler, IDragHandl
 
         transform.SetParent(rootCanvas.transform, true);
         transform.SetAsLastSibling();
+        rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
+        rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        rectTransform.pivot = homePivot;
+        rectTransform.sizeDelta = currentRectSize;
+        rectTransform.position = currentWorldPosition;
 
         // Let the Drop Zone receive the raycast while this card is being dragged.
         canvasGroup.blocksRaycasts = false;
@@ -165,16 +186,58 @@ public class VerdictDraggableCard : MonoBehaviour, IBeginDragHandler, IDragHandl
         canvasGroup.alpha = locked ? 0.55f : 1f;
     }
 
+    /// <summary>
+    /// Restores the card to its original resting parent, anchors, size, and unlocked state.
+    /// Called on new playthrough reset and when entering Night.
+    /// </summary>
+    public void ResetToHome()
+    {
+        isDragging = false;
+        dropAccepted = false;
+        RestoreOriginalTransform();
+        SetLocked(false);
+
+        if (!gameObject.activeSelf)
+            gameObject.SetActive(true);
+    }
+
+    private void CaptureHomeLayoutIfNeeded()
+    {
+        if (hasCapturedHomeLayout)
+            return;
+
+        if (rectTransform == null)
+            rectTransform = GetComponent<RectTransform>();
+
+        homeParent = transform.parent;
+        homeSiblingIndex = transform.GetSiblingIndex();
+        homeAnchorMin = rectTransform.anchorMin;
+        homeAnchorMax = rectTransform.anchorMax;
+        homeAnchoredPosition = rectTransform.anchoredPosition;
+        homeSizeDelta = rectTransform.sizeDelta;
+        homePivot = rectTransform.pivot;
+        homeLocalRotation = transform.localRotation;
+        homeLocalScale = transform.localScale;
+        hasCapturedHomeLayout = true;
+    }
+
     private void RestoreOriginalTransform()
     {
-        if (originalParent != null)
-        {
-            transform.SetParent(originalParent, false);
-            transform.SetSiblingIndex(Mathf.Clamp(originalSiblingIndex, 0, originalParent.childCount - 1));
-            transform.localPosition = originalLocalPosition;
-            transform.localRotation = originalLocalRotation;
-            transform.localScale = originalLocalScale;
-        }
+        if (!hasCapturedHomeLayout || homeParent == null)
+            return;
+
+        if (rectTransform == null)
+            rectTransform = GetComponent<RectTransform>();
+
+        transform.SetParent(homeParent, false);
+        transform.SetSiblingIndex(Mathf.Clamp(homeSiblingIndex, 0, homeParent.childCount - 1));
+        rectTransform.anchorMin = homeAnchorMin;
+        rectTransform.anchorMax = homeAnchorMax;
+        rectTransform.pivot = homePivot;
+        rectTransform.sizeDelta = homeSizeDelta;
+        rectTransform.anchoredPosition = homeAnchoredPosition;
+        rectTransform.localRotation = homeLocalRotation;
+        rectTransform.localScale = homeLocalScale;
     }
 
     private void RestoreOriginalCanvasGroup()

@@ -57,6 +57,9 @@ public class StoryProgressionController : MonoBehaviour
 
     [SerializeField] private bool requireAllCluesBeforeFinalVerdict = true;
 
+    [Tooltip("Automatically advance to the next section as soon as the current section's requirements are met.")]
+    [SerializeField] private bool autoAdvanceWhenRequirementsMet = true;
+
     private readonly HashSet<string> foundClueIds =
         new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
@@ -175,6 +178,12 @@ public class StoryProgressionController : MonoBehaviour
             this
         );
         OnClueFound?.Invoke(normalizedId);
+
+        if (autoAdvanceWhenRequirementsMet)
+        {
+            TryAutoAdvanceEligibleSections();
+        }
+
         return true;
     }
 
@@ -375,6 +384,17 @@ public class StoryProgressionController : MonoBehaviour
         }
 
         return required;
+    }
+
+    private void TryAutoAdvanceEligibleSections()
+    {
+        int safetyCounter = 0;
+        while (CanAdvanceSection() && safetyCounter < 4)
+        {
+            safetyCounter++;
+            if (!TryAdvanceSection())
+                break;
+        }
     }
 
     private void ChangeSection(StorySection newSection)

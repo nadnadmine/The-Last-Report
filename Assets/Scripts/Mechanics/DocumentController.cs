@@ -40,6 +40,11 @@ public class DocumentController : MonoBehaviour
     [Header("Document Data")]
     [SerializeField] private InvestigationDocumentData[] documents;
 
+    [Header("Section Progression - Optional")]
+    [Tooltip("Optional reference used to unlock the three additional archive documents when Midday begins.")]
+    [SerializeField] private StoryProgressionController storyProgression;
+    [SerializeField] private bool unlockSupportingDocumentsInMidday = true;
+
     [Header("Document Inventory")]
     [SerializeField] private Transform documentListContainer;
     [SerializeField] private Button documentButtonPrefab;
@@ -79,9 +84,46 @@ public class DocumentController : MonoBehaviour
         }
     }
 
+    private void OnEnable()
+    {
+        if (storyProgression != null)
+        {
+            storyProgression.OnSectionChanged -= HandleSectionChanged;
+            storyProgression.OnProgressReset -= HandleProgressReset;
+            storyProgression.OnSectionChanged += HandleSectionChanged;
+            storyProgression.OnProgressReset += HandleProgressReset;
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (storyProgression != null)
+        {
+            storyProgression.OnSectionChanged -= HandleSectionChanged;
+            storyProgression.OnProgressReset -= HandleProgressReset;
+        }
+    }
+
     private void Start()
     {
         if (buildDocumentListOnStart)
+            BuildDocumentList();
+    }
+
+    private void HandleSectionChanged(StorySection previousSection, StorySection newSection)
+    {
+        if (unlockSupportingDocumentsInMidday &&
+            (newSection == StorySection.Morning || newSection == StorySection.Midday))
+        {
+            BuildDocumentList();
+        }
+    }
+
+    private void HandleProgressReset()
+    {
+        CloseDocument();
+
+        if (unlockSupportingDocumentsInMidday)
             BuildDocumentList();
     }
 
@@ -150,6 +192,9 @@ public class DocumentController : MonoBehaviour
         foreach (KeyValuePair<string, InvestigationDocumentData> entry in documentLookup)
         {
             InvestigationDocumentData document = entry.Value;
+            if (!IsDocumentAvailableForCurrentSection(document.documentId))
+                continue;
+
             Button button = Instantiate(documentButtonPrefab, documentListContainer);
             button.gameObject.SetActive(true);
 
@@ -238,6 +283,20 @@ public class DocumentController : MonoBehaviour
         return document;
     }
 
+    private bool IsDocumentAvailableForCurrentSection(string documentId)
+    {
+        if (!unlockSupportingDocumentsInMidday || storyProgression == null)
+            return true;
+
+        if (storyProgression.CurrentSection != StorySection.Morning)
+            return true;
+
+        string id = NormalizeId(documentId);
+        return id == InvestigationDocumentIds.ReportA ||
+               id == InvestigationDocumentIds.ReportB ||
+               id == InvestigationDocumentIds.ReferenceLetter;
+    }
+
     private void ValidateRequiredDocuments()
     {
         string[] requiredIds =
@@ -287,7 +346,7 @@ public class DocumentController : MonoBehaviour
                     "Jumlah pekerja yang tercatat: 150 orang.\n" +
                     "Total dana yang dilaporkan digunakan: 25.000 gulden.\n" +
                     "Pengiriman material dinyatakan selesai: 15 Agustus 1808.\n\n" +
-                    "Status investigasi: beberapa informasi tidak sesuai dengan dokumen pendukung."
+                    "Ditandatangani oleh Residen Semarang untuk pengesahan administrasi."
             },
             new InvestigationDocumentData
             {
@@ -301,7 +360,7 @@ public class DocumentController : MonoBehaviour
                     "Total pengeluaran berdasarkan bukti pembayaran: 20.000 gulden.\n" +
                     "Pengiriman material diselesaikan: 20 Agustus 1808.\n" +
                     "Registrasi dokumen: REG-1808-024.\n\n" +
-                    "Status investigasi: paling sesuai dengan bukti pendukung."
+                    "Disusun oleh Bagian Administrasi Proyek Semarang untuk verifikasi arsip."
             },
             new InvestigationDocumentData
             {
